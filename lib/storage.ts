@@ -1,312 +1,267 @@
-// Local storage utilities for data persistence
-export interface Seed {
-  id: string
-  name: { en: string; ta: string }
-  farmer: { en: string; ta: string }
-  location: { en: string; ta: string }
-  price: number
-  category: { en: string; ta: string }
-  variety: string
-  description: string
-  quantity: string
-  minimumOrder: string
-  district: string
-  village: string
-  phone: string
-  whatsapp?: string
-  email: string
-  organic: boolean
-  traditional: boolean
-  nonGmo: boolean
-  pesticideFree: boolean
-  tags: string[]
-  image?: string
-  rating: number
-  views: number
-  inquiries: number
-  status: "active" | "soldOut" | "pending"
-  dateAdded: string
-  farmerId: string
+"use server"
+
+import { db } from "./db"
+import { users, seeds, inquiries, wishlist, cartItems, orders } from "./db/schema"
+import { eq, and, sql } from "drizzle-orm"
+import type { Seed, User, Inquiry, Wishlist, CartItem, Order } from "./types"
+
+// Helper to map DB user to App user
+const mapUser = (u: any): User => ({
+    id: u.id,
+    name: u.name,
+    email: u.email,
+    phone: u.phone,
+    userType: u.userType as "farmer" | "buyer",
+    district: u.district,
+    location: u.location,
+    farmSize: u.farmSize || undefined,
+    experience: u.experience || undefined,
+    specialization: u.specialization || undefined,
+})
+
+// --- Individual Server Actions ---
+
+export async function getSeeds(): Promise<Seed[]> {
+    const allSeeds = await db.query.seeds.findMany({
+        with: {
+            farmerRef: true
+        }
+    })
+    return allSeeds.map((s: any) => ({
+        ...s,
+        dateAdded: s.dateAdded.toISOString(),
+        inquiries: s.inquiriesCount
+    })) as Seed[]
 }
 
-export interface User {
-  id: string
-  name: string
-  email: string
-  phone: string
-  userType: "farmer" | "buyer"
-  district: string
-  location: string
-  farmSize?: string
-  experience?: string
-  specialization?: string
+export async function addSeed(seed: Omit<Seed, "id" | "views" | "inquiries" | "rating" | "dateAdded">) {
+    const [newSeed] = await db.insert(seeds).values({
+        name: seed.name,
+        farmer: seed.farmer,
+        location: seed.location,
+        price: seed.price,
+        category: seed.category,
+        variety: seed.variety,
+        description: seed.description,
+        quantity: seed.quantity,
+        minimumOrder: seed.minimumOrder,
+        district: seed.district,
+        village: seed.village,
+        phone: seed.phone,
+        whatsapp: seed.whatsapp,
+        email: seed.email,
+        organic: seed.organic,
+        traditional: seed.traditional,
+        nonGmo: seed.nonGmo,
+        pesticideFree: seed.pesticideFree,
+        tags: seed.tags,
+        image: seed.image,
+        farmerId: seed.farmerId,
+        status: "active",
+    }).returning()
+
+    return {
+        ...newSeed,
+        dateAdded: newSeed.dateAdded.toISOString(),
+        inquiries: 0
+    } as Seed
 }
 
-export interface Inquiry {
-  id: string
-  seedId: string
-  seedName: { en: string; ta: string }
-  buyerId: string
-  buyerName: string
-  buyerPhone: string
-  buyerEmail: string
-  farmerId: string
-  message: { en: string; ta: string }
-  date: string
-  status: "pending" | "replied" | "closed"
+export async function updateSeed(id: string, updates: Partial<Seed>) {
+    const drizzleUpdates: any = { ...updates }
+    if (updates.dateAdded) drizzleUpdates.dateAdded = new Date(updates.dateAdded)
+    delete drizzleUpdates.id
+    delete drizzleUpdates.inquiries
+
+    const [updated] = await db.update(seeds)
+        .set(drizzleUpdates)
+        .where(eq(seeds.id, id))
+        .returning()
+
+    return {
+        ...updated,
+        dateAdded: updated.dateAdded.toISOString(),
+        inquiries: updated.inquiriesCount
+    } as Seed
 }
 
-export interface Wishlist {
-  id: string
-  buyerId: string
-  seedId: string
-  dateAdded: string
+export async function deleteSeed(id: string) {
+    await db.delete(seeds).where(eq(seeds.id, id))
 }
 
-export interface CartItem {
-  id: string
-  buyerId: string
-  seedId: string
-  quantity: number
-  dateAdded: string
+export async function getUsers(): Promise<User[]> {
+    const allUsers = await db.select().from(users)
+    return allUsers.map(mapUser)
 }
 
-export interface Order {
-  id: string
-  buyerId: string
-  buyerName: string
-  items: {
-    seedId: string
-    seedName: { en: string; ta: string }
-    quantity: number
-    price: number
-    farmerId: string
-  }[]
-  totalAmount: number
-  status: "pending" | "confirmed" | "shipped" | "delivered" | "cancelled"
-  date: string
-  shippingAddress: string
-  paymentMethod: string
+export async function addUser(user: Omit<User, "id">) {
+    const [newUser] = await db.insert(users).values({
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        userType: user.userType,
+        district: user.district,
+        location: user.location,
+        farmSize: user.farmSize,
+        experience: user.experience,
+        specialization: user.specialization,
+    }).returning()
+    return mapUser(newUser)
 }
 
-// Storage functions
-export const storage = {
-  // Seeds
-  getSeeds: (): Seed[] => {
-    if (typeof window === "undefined") return []
-    const seeds = localStorage.getItem("uzhavan_seeds")
-    return seeds ? JSON.parse(seeds) : []
-  },
+export async function getUserById(id: string): Promise<User | null> {
+    const [user] = await db.select().from(users).where(eq(users.id, id))
+    return user ? mapUser(user) : null
+}
 
-  saveSeeds: (seeds: Seed[]) => {
-    if (typeof window === "undefined") return
-    localStorage.setItem("uzhavan_seeds", JSON.stringify(seeds))
-  },
+export async function getUserByEmail(email: string): Promise<User | null> {
+    const [user] = await db.select().from(users).where(eq(users.email, email))
+    return user ? mapUser(user) : null
+}
 
-  addSeed: (seed: Omit<Seed, "id" | "views" | "inquiries" | "rating" | "dateAdded">) => {
-    const seeds = storage.getSeeds()
-    const newSeed: Seed = {
-      ...seed,
-      id: Date.now().toString(),
-      views: 0,
-      inquiries: 0,
-      rating: 0,
-      dateAdded: new Date().toISOString(),
-    }
-    seeds.push(newSeed)
-    storage.saveSeeds(seeds)
-    return newSeed
-  },
+export async function getInquiries(): Promise<Inquiry[]> {
+    const allInquiries = await db.select().from(inquiries)
+    return allInquiries.map((i: any) => ({
+        ...i,
+        date: i.date.toISOString(),
+    })) as Inquiry[]
+}
 
-  updateSeed: (id: string, updates: Partial<Seed>) => {
-    const seeds = storage.getSeeds()
-    const index = seeds.findIndex((seed) => seed.id === id)
-    if (index !== -1) {
-      seeds[index] = { ...seeds[index], ...updates }
-      storage.saveSeeds(seeds)
-      return seeds[index]
-    }
-    return null
-  },
+export async function addInquiry(inquiry: Omit<Inquiry, "id" | "date" | "status">) {
+    const [newInquiry] = await db.insert(inquiries).values({
+        seedId: inquiry.seedId,
+        seedName: inquiry.seedName,
+        buyerId: inquiry.buyerId,
+        buyerName: inquiry.buyerName,
+        buyerPhone: inquiry.buyerPhone,
+        buyerEmail: inquiry.buyerEmail,
+        farmerId: inquiry.farmerId,
+        message: inquiry.message,
+        status: "pending",
+    }).returning()
 
-  deleteSeed: (id: string) => {
-    const seeds = storage.getSeeds()
-    const filteredSeeds = seeds.filter((seed) => seed.id !== id)
-    storage.saveSeeds(filteredSeeds)
-  },
+    await db.update(seeds)
+        .set({ inquiriesCount: sql`${seeds.inquiriesCount} + 1` })
+        .where(eq(seeds.id, inquiry.seedId))
 
-  // Users
-  getUsers: (): User[] => {
-    if (typeof window === "undefined") return []
-    const users = localStorage.getItem("uzhavan_users")
-    return users ? JSON.parse(users) : []
-  },
+    return {
+        ...newInquiry,
+        date: newInquiry.date.toISOString(),
+    } as Inquiry
+}
 
-  saveUsers: (users: User[]) => {
-    if (typeof window === "undefined") return
-    localStorage.setItem("uzhavan_users", JSON.stringify(users))
-  },
+export async function getWishlist(): Promise<Wishlist[]> {
+    const allWishlist = await db.select().from(wishlist)
+    return allWishlist.map((w: any) => ({
+        ...w,
+        dateAdded: w.dateAdded.toISOString()
+    })) as Wishlist[]
+}
 
-  addUser: (user: Omit<User, "id">) => {
-    const users = storage.getUsers()
-    const newUser: User = {
-      ...user,
-      id: Date.now().toString(),
-    }
-    users.push(newUser)
-    storage.saveUsers(users)
-    return newUser
-  },
-
-  getCurrentUser: (): User | null => {
-    if (typeof window === "undefined") return null
-    const userId = localStorage.getItem("uzhavan_current_user")
-    if (!userId) return null
-    const users = storage.getUsers()
-    return users.find((user) => user.id === userId) || null
-  },
-
-  setCurrentUser: (userId: string) => {
-    if (typeof window === "undefined") return
-    localStorage.setItem("uzhavan_current_user", userId)
-  },
-
-  logout: () => {
-    if (typeof window === "undefined") return
-    localStorage.removeItem("uzhavan_current_user")
-  },
-
-  // Inquiries
-  getInquiries: (): Inquiry[] => {
-    if (typeof window === "undefined") return []
-    const inquiries = localStorage.getItem("uzhavan_inquiries")
-    return inquiries ? JSON.parse(inquiries) : []
-  },
-
-  saveInquiries: (inquiries: Inquiry[]) => {
-    if (typeof window === "undefined") return
-    localStorage.setItem("uzhavan_inquiries", JSON.stringify(inquiries))
-  },
-
-  addInquiry: (inquiry: Omit<Inquiry, "id" | "date" | "status">) => {
-    const inquiries = storage.getInquiries()
-    const newInquiry: Inquiry = {
-      ...inquiry,
-      id: Date.now().toString(),
-      date: new Date().toISOString(),
-      status: "pending",
-    }
-    inquiries.push(newInquiry)
-    storage.saveInquiries(inquiries)
-
-    // Update seed inquiry count
-    const seeds = storage.getSeeds()
-    const seedIndex = seeds.findIndex((seed) => seed.id === inquiry.seedId)
-    if (seedIndex !== -1) {
-      seeds[seedIndex].inquiries += 1
-      storage.saveSeeds(seeds)
-    }
-
-    return newInquiry
-  },
-
-  // Wishlist
-  getWishlist: (): Wishlist[] => {
-    if (typeof window === "undefined") return []
-    const wishlist = localStorage.getItem("uzhavan_wishlist")
-    return wishlist ? JSON.parse(wishlist) : []
-  },
-
-  saveWishlist: (wishlist: Wishlist[]) => {
-    if (typeof window === "undefined") return
-    localStorage.setItem("uzhavan_wishlist", JSON.stringify(wishlist))
-  },
-
-  addToWishlist: (buyerId: string, seedId: string) => {
-    const wishlist = storage.getWishlist()
-    const exists = wishlist.find((item) => item.buyerId === buyerId && item.seedId === seedId)
+export async function addToWishlist(buyerId: string, seedId: string) {
+    const [exists] = await db.select().from(wishlist).where(and(eq(wishlist.buyerId, buyerId), eq(wishlist.seedId, seedId)))
     if (!exists) {
-      const newItem: Wishlist = {
-        id: Date.now().toString(),
-        buyerId,
-        seedId,
-        dateAdded: new Date().toISOString(),
-      }
-      wishlist.push(newItem)
-      storage.saveWishlist(wishlist)
-      return newItem
+        const [newItem] = await db.insert(wishlist).values({
+            buyerId,
+            seedId,
+        }).returning()
+        return {
+            ...newItem,
+            dateAdded: newItem.dateAdded.toISOString()
+        } as Wishlist
     }
     return null
-  },
+}
 
-  removeFromWishlist: (buyerId: string, seedId: string) => {
-    const wishlist = storage.getWishlist()
-    const filtered = wishlist.filter((item) => !(item.buyerId === buyerId && item.seedId === seedId))
-    storage.saveWishlist(filtered)
-  },
+export async function removeFromWishlist(buyerId: string, seedId: string) {
+    await db.delete(wishlist).where(and(eq(wishlist.buyerId, buyerId), eq(wishlist.seedId, seedId)))
+}
 
-  // Cart
-  getCart: (buyerId: string): CartItem[] => {
-    if (typeof window === "undefined") return []
-    const cart = localStorage.getItem(`uzhavan_cart_${buyerId}`)
-    return cart ? JSON.parse(cart) : []
-  },
+export async function getCart(buyerId: string): Promise<CartItem[]> {
+    const items = await db.select().from(cartItems).where(eq(cartItems.buyerId, buyerId))
+    return items.map((c: any) => ({
+        ...c,
+        dateAdded: c.dateAdded.toISOString()
+    })) as CartItem[]
+}
 
-  saveCart: (buyerId: string, items: CartItem[]) => {
-    if (typeof window === "undefined") return
-    localStorage.setItem(`uzhavan_cart_${buyerId}`, JSON.stringify(items))
-  },
-
-  addToCart: (buyerId: string, seedId: string, quantity: number) => {
-    const cart = storage.getCart(buyerId)
-    const existingIndex = cart.findIndex(item => item.seedId === seedId)
-    if (existingIndex > -1) {
-      cart[existingIndex].quantity += quantity
+export async function addToCart(buyerId: string, seedId: string, quantity: number) {
+    const [existing] = await db.select().from(cartItems).where(and(eq(cartItems.buyerId, buyerId), eq(cartItems.seedId, seedId)))
+    if (existing) {
+        await db.update(cartItems)
+            .set({ quantity: (existing as any).quantity + quantity })
+            .where(eq(cartItems.id, (existing as any).id))
     } else {
-      cart.push({
-        id: Date.now().toString(),
-        buyerId,
-        seedId,
-        quantity,
-        dateAdded: new Date().toISOString()
-      })
+        await db.insert(cartItems).values({
+            buyerId,
+            seedId,
+            quantity,
+        })
     }
-    storage.saveCart(buyerId, cart)
-  },
+}
 
-  removeFromCart: (buyerId: string, itemId: string) => {
-    const cart = storage.getCart(buyerId)
-    const filtered = cart.filter(item => item.id !== itemId)
-    storage.saveCart(buyerId, filtered)
-  },
+export async function removeFromCart(buyerId: string, itemId: string) {
+    await db.delete(cartItems).where(and(eq(cartItems.id, itemId), eq(cartItems.buyerId, buyerId)))
+}
 
-  clearCart: (buyerId: string) => {
-    if (typeof window === "undefined") return
-    localStorage.removeItem(`uzhavan_cart_${buyerId}`)
-  },
+export async function clearCart(buyerId: string) {
+    await db.delete(cartItems).where(eq(cartItems.buyerId, buyerId))
+}
 
-  // Orders
-  getOrders: (): Order[] => {
-    if (typeof window === "undefined") return []
-    const orders = localStorage.getItem("uzhavan_orders")
-    return orders ? JSON.parse(orders) : []
-  },
+export async function getOrders(): Promise<Order[]> {
+    const allOrders = await db.select().from(orders)
+    return allOrders.map((o: any) => ({
+        ...o,
+        items: o.items as any,
+        date: o.date.toISOString(),
+    })) as Order[]
+}
 
-  saveOrders: (orders: Order[]) => {
-    if (typeof window === "undefined") return
-    localStorage.setItem("uzhavan_orders", JSON.stringify(orders))
-  },
+export async function createOrder(order: Omit<Order, "id" | "date" | "status">) {
+    const [newOrder] = await db.insert(orders).values({
+        buyerId: order.buyerId,
+        buyerName: order.buyerName,
+        items: order.items as any,
+        totalAmount: order.totalAmount,
+        shippingAddress: order.shippingAddress,
+        paymentMethod: order.paymentMethod,
+        status: "pending"
+    }).returning()
+    return {
+        ...newOrder,
+        items: newOrder.items as any,
+        date: newOrder.date.toISOString(),
+    } as Order
+}
 
-  createOrder: (order: Omit<Order, "id" | "date" | "status">) => {
-    const orders = storage.getOrders()
-    const newOrder: Order = {
-      ...order,
-      id: `ORD-${Date.now()}`,
-      date: new Date().toISOString(),
-      status: "pending"
-    }
-    orders.push(newOrder)
-    storage.saveOrders(orders)
-    return newOrder
-  }
+export async function getCurrentUser(): Promise<User | null> {
+    return null
+}
+
+export async function logout() {
+}
+
+// --- Backward Compatibility ---
+export const storage = {
+    getSeeds,
+    addSeed,
+    updateSeed,
+    deleteSeed,
+    getUsers,
+    addUser,
+    getUserById,
+    getUserByEmail,
+    getInquiries,
+    addInquiry,
+    getWishlist,
+    addToWishlist,
+    removeFromWishlist,
+    getCart,
+    addToCart,
+    removeFromCart,
+    clearCart,
+    getOrders,
+    createOrder,
+    getCurrentUser,
+    logout,
 }

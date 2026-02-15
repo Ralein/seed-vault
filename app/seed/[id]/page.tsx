@@ -20,7 +20,8 @@ import {
     Weight
 } from "lucide-react"
 import Link from "next/link"
-import { storage, type Seed, type User } from "@/lib/storage"
+import { storage } from "@/lib/storage"
+import type { Seed, User } from "@/lib/types"
 import { motion } from "framer-motion"
 import { useRouter } from "next/navigation"
 
@@ -33,38 +34,76 @@ export default function SeedDetailPage({ params }: { params: Promise<{ id: strin
     const router = useRouter()
 
     useEffect(() => {
-        const loadedSeed = storage.getSeeds().find(s => s.id === resolvedParams.id)
-        const user = storage.getCurrentUser()
-        setSeed(loadedSeed || null)
-        setCurrentUser(user)
+        const loadData = async () => {
+            try {
+                const allSeeds = await storage.getSeeds()
+                const loadedSeed = allSeeds.find((s: Seed) => s.id === resolvedParams.id)
+                setSeed(loadedSeed || null)
 
-        if (user && user.userType === "buyer") {
-            const wishlist = storage.getWishlist()
-            setIsInWishlist(wishlist.some(item => item.buyerId === user.id && item.seedId === resolvedParams.id))
+                const userId = localStorage.getItem("uzhavan_current_user")
+                if (userId) {
+                    const user = await storage.getUserById(userId)
+                    setCurrentUser(user)
+
+                    if (user && user.userType === "buyer") {
+                        const wishlist = await storage.getWishlist()
+                        setIsInWishlist(wishlist.some((item: any) => item.buyerId === user.id && item.seedId === resolvedParams.id))
+                    }
+                }
+            } catch (error) {
+                console.error("Error loading seed details:", error)
+            }
         }
+        loadData()
     }, [resolvedParams.id])
 
-    const handleWishlistToggle = () => {
+    const handleWishlistToggle = async () => {
         if (!currentUser || currentUser.userType !== "buyer" || !seed) return
 
         if (isInWishlist) {
-            storage.removeFromWishlist(currentUser.id, seed.id)
+            await storage.removeFromWishlist(currentUser.id, seed.id)
             setIsInWishlist(false)
         } else {
-            storage.addToWishlist(currentUser.id, seed.id)
+            await storage.addToWishlist(currentUser.id, seed.id)
             setIsInWishlist(true)
         }
     }
 
-    const handleAddToCart = () => {
+    const handleAddToCart = async () => {
         if (!currentUser || currentUser.userType !== "buyer" || !seed) {
             alert("Please login as a buyer to add items to cart")
             router.push("/auth/login")
             return
         }
 
-        storage.addToCart(currentUser.id, seed.id, quantity)
+        await storage.addToCart(currentUser.id, seed.id, quantity)
         alert(`${quantity} kg of ${seed.name.en} added to your vault!`)
+    }
+
+    const handleInquiry = async () => {
+        if (!currentUser || currentUser.userType !== "buyer" || !seed) {
+            router.push("/auth/login")
+            return
+        }
+
+        try {
+            await storage.addInquiry({
+                buyerId: currentUser.id,
+                buyerName: currentUser.name,
+                buyerPhone: currentUser.phone,
+                buyerEmail: currentUser.email,
+                farmerId: seed.farmerId,
+                seedId: seed.id,
+                seedName: seed.name,
+                message: {
+                    en: `I am interested in ${seed.name.en}`,
+                    ta: `${seed.name.ta} மீது நான் ஆர்வமாக உள்ளேன்`
+                },
+            })
+            alert("Inquiry sent successfully to the heritage farmer!")
+        } catch (error) {
+            console.error("Error sending inquiry:", error)
+        }
     }
 
     if (!seed) return (
@@ -217,7 +256,10 @@ export default function SeedDetailPage({ params }: { params: Promise<{ id: strin
                             </div>
                         </div>
 
-                        <button className="flex items-center justify-center space-x-3 mt-12 bg-accent p-6 rounded-3xl hover:bg-accent/90 transition-all group overflow-hidden relative">
+                        <button
+                            onClick={handleInquiry}
+                            className="flex items-center justify-center space-x-3 mt-12 bg-accent p-6 rounded-3xl hover:bg-accent/90 transition-all group overflow-hidden relative"
+                        >
                             <div className="absolute inset-0 bg-white/20 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
                             <MessageCircle className="h-6 w-6 text-accent-foreground" />
                             <span className="font-black text-accent-foreground tracking-widest uppercase">Consult with Heritage Farmer</span>

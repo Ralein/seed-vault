@@ -64,11 +64,16 @@ export default function LoginPage() {
   const t = translations[language]
 
   useEffect(() => {
-    // Check if user is already logged in
-    const currentUser = storage.getCurrentUser()
-    if (currentUser) {
-      router.push(currentUser.userType === "farmer" ? "/farmer/dashboard" : "/buyer/dashboard")
+    const checkUser = async () => {
+      const userId = localStorage.getItem("uzhavan_current_user")
+      if (userId) {
+        const user = await storage.getUserById(userId)
+        if (user) {
+          router.push(user.userType === "farmer" ? "/farmer/dashboard" : "/buyer/dashboard")
+        }
+      }
     }
+    checkUser()
   }, [router])
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -78,13 +83,13 @@ export default function LoginPage() {
     setSuccess("")
 
     try {
-      const users = storage.getUsers()
+      const users = await storage.getUsers()
       const user = users.find((u) => u.email === email && u.userType === userType)
 
       if (user) {
         // In a real app, you'd verify the password hash
         // For demo purposes, we'll accept any password
-        storage.setCurrentUser(user.id)
+        localStorage.setItem("uzhavan_current_user", user.id)
         setSuccess(t.loginSuccess)
 
         setTimeout(() => {

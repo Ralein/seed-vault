@@ -26,7 +26,8 @@ import {
   Moon
 } from "lucide-react"
 import Link from "next/link"
-import { storage, type Seed, type User, type Order, type Wishlist } from "@/lib/storage"
+import { storage } from "@/lib/storage"
+import type { Seed, User, Order, Wishlist } from "@/lib/types"
 import { motion, AnimatePresence } from "framer-motion"
 import { useRouter } from "next/navigation"
 import { useTheme } from "next-themes"
@@ -115,18 +116,41 @@ export default function BuyerDashboard() {
   useEffect(() => setMounted(true), [])
 
   useEffect(() => {
-    const user = storage.getCurrentUser()
-    if (!user || user.userType !== "buyer") {
-      router.push("/auth/login")
-      return
-    }
-    setCurrentUser(user)
+    const loadDashboardData = async () => {
+      if (!mounted) return
 
-    setSeeds(storage.getSeeds())
-    setWishlist(storage.getWishlist().filter(w => w.buyerId === user.id))
-    setOrders(storage.getOrders().filter(o => o.buyerId === user.id))
-    setCartCount(storage.getCart(user.id).length)
-  }, [router])
+      const userId = localStorage.getItem("uzhavan_current_user")
+      if (!userId) {
+        router.push("/auth/login")
+        return
+      }
+
+      try {
+        const user = await storage.getUserById(userId)
+        if (!user || user.userType !== "buyer") {
+          router.push("/auth/login")
+          return
+        }
+        setCurrentUser(user)
+
+        const [allSeeds, allWishlist, allOrders, userCart] = await Promise.all([
+          storage.getSeeds(),
+          storage.getWishlist(),
+          storage.getOrders(),
+          storage.getCart(userId)
+        ])
+
+        setSeeds(allSeeds)
+        setWishlist(allWishlist.filter(w => w.buyerId === userId))
+        setOrders(allOrders.filter(o => o.buyerId === userId))
+        setCartCount(userCart.length)
+      } catch (error) {
+        console.error("Error loading buyer dashboard data:", error)
+      }
+    }
+
+    loadDashboardData()
+  }, [router, mounted])
 
   const t = translations[language]
 
@@ -139,6 +163,11 @@ export default function BuyerDashboard() {
   })
 
   const getWishlistSeed = (seedId: string) => seeds.find(s => s.id === seedId)
+
+  const handleRemoveFromWishlist = async (buyerId: string, seedId: string) => {
+    await storage.removeFromWishlist(buyerId, seedId)
+    setWishlist(prev => prev.filter(item => !(item.buyerId === buyerId && item.seedId === seedId)))
+  }
 
   if (!mounted || !currentUser) return null
 
@@ -344,7 +373,7 @@ export default function BuyerDashboard() {
                           <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-3">{seed.farmer[language]}</p>
                           <div className="flex items-center justify-between">
                             <span className="text-xl font-black text-primary italic">₹{seed.price}</span>
-                            <Button size="sm" variant="ghost" className="rounded-full text-destructive font-black text-[10px] tracking-widest uppercase px-0 h-auto" onClick={() => storage.removeFromWishlist(currentUser.id, seed.id)}>
+                            <Button size="sm" variant="ghost" className="rounded-full text-destructive font-black text-[10px] tracking-widest uppercase px-0 h-auto" onClick={() => handleRemoveFromWishlist(currentUser.id, seed.id)}>
                               Remove
                             </Button>
                           </div>

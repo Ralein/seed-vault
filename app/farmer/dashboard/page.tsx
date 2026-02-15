@@ -25,7 +25,8 @@ import {
 import { useTheme } from "next-themes"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { storage, type Seed, type User, type Inquiry } from "@/lib/storage"
+import { storage } from "@/lib/storage"
+import type { Seed, User, Inquiry } from "@/lib/types"
 
 const translations = {
   en: {
@@ -137,42 +138,58 @@ export default function FarmerDashboard() {
   const t = translations[language]
 
   useEffect(() => {
-    const user = storage.getCurrentUser()
-    if (!user || user.userType !== "farmer") {
-      router.push("/auth/login")
-      return
+    const loadDashboardData = async () => {
+      if (!mounted) return
+
+      const userId = localStorage.getItem("uzhavan_current_user")
+      if (!userId) {
+        router.push("/auth/login")
+        return
+      }
+
+      try {
+        const user = await storage.getUserById(userId)
+        if (!user || user.userType !== "farmer") {
+          router.push("/auth/login")
+          return
+        }
+
+        setCurrentUser(user)
+
+        const allSeeds = await storage.getSeeds()
+        const farmerSeeds = allSeeds.filter((seed) => seed.farmerId === user.id)
+        setSeeds(farmerSeeds)
+
+        const allInquiries = await storage.getInquiries()
+        const farmerInquiries = allInquiries.filter((inquiry) => inquiry.farmerId === user.id)
+        setInquiries(farmerInquiries)
+
+        const totalViews = farmerSeeds.reduce((sum, seed) => sum + seed.views, 0)
+        const activeInquiries = farmerInquiries.filter((inquiry) => inquiry.status === "pending").length
+        const totalEarnings = farmerSeeds.reduce((sum, seed) => sum + (seed.price * Number.parseInt(seed.quantity || "0")), 0)
+
+        setStats({
+          totalSeeds: farmerSeeds.length,
+          totalViews,
+          activeInquiries,
+          totalEarnings,
+        })
+      } catch (error) {
+        console.error("Error loading dashboard data:", error)
+      }
     }
 
-    setCurrentUser(user)
-
-    const allSeeds = storage.getSeeds()
-    const farmerSeeds = allSeeds.filter((seed) => seed.farmerId === user.id)
-    setSeeds(farmerSeeds)
-
-    const allInquiries = storage.getInquiries()
-    const farmerInquiries = allInquiries.filter((inquiry) => inquiry.farmerId === user.id)
-    setInquiries(farmerInquiries)
-
-    const totalViews = farmerSeeds.reduce((sum, seed) => sum + seed.views, 0)
-    const activeInquiries = farmerInquiries.filter((inquiry) => inquiry.status === "pending").length
-    const totalEarnings = farmerSeeds.reduce((sum, seed) => sum + seed.price * Number.parseInt(seed.quantity || "0"), 0)
-
-    setStats({
-      totalSeeds: farmerSeeds.length,
-      totalViews,
-      activeInquiries,
-      totalEarnings,
-    })
-  }, [router])
+    loadDashboardData()
+  }, [router, mounted])
 
   const handleLogout = () => {
-    storage.logout()
+    localStorage.removeItem("uzhavan_current_user")
     router.push("/")
   }
 
-  const handleDeleteSeed = (seedId: string) => {
+  const handleDeleteSeed = async (seedId: string) => {
     if (window.confirm(t.confirmDelete)) {
-      storage.deleteSeed(seedId)
+      await storage.deleteSeed(seedId)
       setSeeds((prev) => prev.filter((seed) => seed.id !== seedId))
     }
   }

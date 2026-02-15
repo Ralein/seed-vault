@@ -9,7 +9,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Sprout, Users, Search, MessageCircle, Star, MapPin, Filter, Moon, Sun, Heart, ArrowRight, Leaf, ShieldCheck, Globe } from "lucide-react"
 import { useTheme } from "next-themes"
 import Link from "next/link"
-import { storage, type Seed, type User } from "@/lib/storage"
+import { storage } from "@/lib/storage"
+import type { Seed, User } from "@/lib/types"
 import { motion, AnimatePresence } from "framer-motion"
 
 const translations = {
@@ -84,18 +85,29 @@ export default function HomePage() {
   const t = translations[language]
 
   useEffect(() => {
-    const loadedSeeds = storage.getSeeds()
-    const user = storage.getCurrentUser()
-    setSeeds(loadedSeeds)
-    setCurrentUser(user)
+    const loadData = async () => {
+      try {
+        const loadedSeeds = await storage.getSeeds()
+        setSeeds(loadedSeeds)
 
-    if (user && user.userType === "buyer") {
-      const userWishlist = storage
-        .getWishlist()
-        .filter((item) => item.buyerId === user.id)
-        .map((item) => item.seedId)
-      setWishlist(userWishlist)
+        const userId = localStorage.getItem("uzhavan_current_user")
+        if (userId) {
+          const user = await storage.getUserById(userId)
+          setCurrentUser(user)
+
+          if (user && user.userType === "buyer") {
+            const wishlistItems = await storage.getWishlist()
+            const userWishlist = wishlistItems
+              .filter((item: any) => item.buyerId === user.id)
+              .map((item: any) => item.seedId)
+            setWishlist(userWishlist)
+          }
+        }
+      } catch (error) {
+        console.error("Error loading home page data:", error)
+      }
     }
+    loadData()
   }, [])
 
   const filteredSeeds = seeds.filter((seed) => {
@@ -107,15 +119,15 @@ export default function HomePage() {
     return matchesSearch && matchesCategory && seed.status === "active"
   })
 
-  const handleWishlistToggle = (seedId: string) => {
+  const handleWishlistToggle = async (seedId: string) => {
     if (!currentUser || currentUser.userType !== "buyer") return
 
     const isInWishlist = wishlist.includes(seedId)
     if (isInWishlist) {
-      storage.removeFromWishlist(currentUser.id, seedId)
+      await storage.removeFromWishlist(currentUser.id, seedId)
       setWishlist((prev) => prev.filter((id) => id !== seedId))
     } else {
-      storage.addToWishlist(currentUser.id, seedId)
+      await storage.addToWishlist(currentUser.id, seedId)
       setWishlist((prev) => [...prev, seedId])
     }
   }
@@ -124,12 +136,23 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-background relative overflow-hidden">
-      {/* Dynamic Background Elements */}
-      <div className="absolute top-0 left-0 w-full h-[500px] bg-gradient-to-br from-primary/10 via-background to-background -z-10" />
-      <div className="absolute -top-24 -right-24 w-96 h-96 bg-primary/5 rounded-full blur-3xl -z-10" />
+      {/* Cinematic Hero Video Background */}
+      <div className="absolute top-0 left-0 w-full h-[110vh] -z-20 overflow-hidden">
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="w-full h-full object-cover opacity-70 dark:opacity-50 scale-110 translate-y-[-5%]"
+        >
+          <source src="/converted_A_cinematic_macro_202602151339_8xbq9.mp4.webm" type="video/webm" />
+        </video>
+        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-background z-0" />
+        <div className="absolute bottom-0 left-0 w-full h-32 bg-gradient-to-t from-background to-transparent z-10" />
+      </div>
 
       {/* Header */}
-      <header className="sticky top-0 z-50 glass">
+      <header className="sticky top-0 z-50 glass border-b border-white/10">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <motion.div
@@ -137,30 +160,30 @@ export default function HomePage() {
               animate={{ x: 0, opacity: 1 }}
               className="flex items-center space-x-3"
             >
-              <div className="bg-primary p-2 rounded-xl">
+              <div className="bg-primary p-2 rounded-xl shadow-lg shadow-primary/20">
                 <Leaf className="h-6 w-6 text-white" />
               </div>
-              <h1 className="text-2xl font-black tracking-tighter text-glow text-primary">
+              <h1 className="text-2xl font-black tracking-tighter text-glow text-white">
                 {t.title.toUpperCase()}
               </h1>
             </motion.div>
 
             <div className="flex items-center space-x-3">
-              <Button variant="ghost" size="icon" className="rounded-full" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
+              <Button variant="ghost" size="icon" className="rounded-full text-white hover:bg-white/10" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
                 {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
               </Button>
-              <Button variant="outline" size="sm" className="rounded-full hidden md:flex font-semibold text-xs" onClick={() => setLanguage(language === "en" ? "ta" : "en")}>
+              <Button variant="outline" size="sm" className="rounded-full hidden md:flex font-black text-[10px] text-white border-white/20 hover:bg-white/10" onClick={() => setLanguage(language === "en" ? "ta" : "en")}>
                 {language === "en" ? "தமிழ்" : "English"}
               </Button>
               {currentUser ? (
                 <div className="flex items-center space-x-2">
                   <Link href={currentUser.userType === "farmer" ? "/farmer/dashboard" : "/buyer/dashboard"}>
-                    <Button className="rounded-full font-bold shadow-lg shadow-primary/20">DASHBOARD</Button>
+                    <Button className="rounded-full font-black text-xs tracking-widest shadow-2xl shadow-primary/40 h-11 px-8">DASHBOARD</Button>
                   </Link>
                 </div>
               ) : (
                 <Link href="/auth/login">
-                  <Button className="rounded-full font-bold shadow-lg shadow-primary/20">LOGIN</Button>
+                  <Button className="rounded-full font-black text-xs tracking-widest shadow-2xl shadow-primary/40 h-11 px-8">LOGIN</Button>
                 </Link>
               )}
             </div>
@@ -169,20 +192,22 @@ export default function HomePage() {
       </header>
 
       {/* Hero Section */}
-      <section className="relative pt-20 pb-32 px-4">
-        <div className="container mx-auto text-center relative z-10">
+      <section className="relative min-h-[90vh] flex items-center justify-center px-4">
+        <div className="container mx-auto text-center relative z-10 pt-20">
           <motion.div
-            initial={{ y: 20, opacity: 0 }}
+            initial={{ y: 30, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.2 }}
+            transition={{ duration: 0.8 }}
           >
-            <Badge variant="secondary" className="mb-6 rounded-full px-6 py-1 text-primary border-primary/20 uppercase tracking-widest text-[10px] font-black">
-              Connecting Heritage with Future
+            <Badge variant="secondary" className="mb-8 rounded-full px-8 py-2 bg-primary/20 text-primary border-primary/30 uppercase tracking-[0.3em] text-[10px] font-black backdrop-blur-md">
+              Preserving Tamil Heritage
             </Badge>
-            <h2 className="text-5xl md:text-7xl font-black text-foreground mb-6 leading-tight">
-              {t.subtitle}
+            <h2 className="text-6xl md:text-9xl font-black text-white mb-8 leading-[0.9] tracking-tighter drop-shadow-2xl">
+              {t.subtitle.split(' ').map((word, i) => (
+                <span key={i} className={i % 2 === 0 ? "text-primary italic" : ""}>{word}{' '}</span>
+              ))}
             </h2>
-            <p className="text-lg md:text-xl text-muted-foreground mb-12 max-w-3xl mx-auto leading-relaxed">
+            <p className="text-xl md:text-2xl text-white/80 mb-16 max-w-4xl mx-auto leading-relaxed font-medium drop-shadow-md">
               {t.description}
             </p>
           </motion.div>

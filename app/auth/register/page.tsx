@@ -138,7 +138,7 @@ export default function RegisterPage() {
       }
 
       // Check if email already exists
-      const users = storage.getUsers()
+      const users = await storage.getUsers()
       const emailExists = users.some((user) => user.email === formData.email)
       if (emailExists) {
         setError(t.emailExists)
@@ -147,7 +147,7 @@ export default function RegisterPage() {
       }
 
       // Create new user
-      const newUser = storage.addUser({
+      const newUser = await storage.addUser({
         name: formData.name,
         email: formData.email,
         phone: formData.phone,
@@ -160,13 +160,14 @@ export default function RegisterPage() {
       })
 
       // Auto login
-      storage.setCurrentUser(newUser.id)
+      localStorage.setItem("uzhavan_current_user", newUser.id)
       setSuccess(t.registrationSuccess)
 
       setTimeout(() => {
         router.push(userType === "farmer" ? "/farmer/dashboard" : "/buyer/dashboard")
       }, 1000)
     } catch (err) {
+      console.error("Registration error:", err)
       setError(t.registrationError)
     } finally {
       setIsLoading(false)

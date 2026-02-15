@@ -14,8 +14,8 @@ import { Sprout, Upload, ArrowLeft, Moon, Sun } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useTheme } from "next-themes"
-
-import { get, set } from "@/lib/utils"
+import { storage } from "@/lib/storage"
+import type { Seed, User } from "@/lib/types"
 
 const translations = {
   en: {
@@ -177,15 +177,7 @@ export default function AddSeedPage() {
 
   const t = translations[language]
 
-  useEffect(() => {
-    // Load data from localStorage on component mount
-    const storedData = get("seedFormData")
-    if (storedData) {
-      setFormData(storedData)
-    }
-  }, [])
-
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
     // Validate form
@@ -204,10 +196,51 @@ export default function AddSeedPage() {
       return
     }
 
-    // In a real app, this would submit to backend
-    console.log("Seed data:", formData)
-    set("seedFormData", formData) // Save to localStorage
-    router.push("/farmer/dashboard")
+    const userId = localStorage.getItem("uzhavan_current_user")
+    if (!userId) {
+      router.push("/auth/login")
+      return
+    }
+
+    try {
+      const user = await storage.getUserById(userId)
+      if (!user) {
+        router.push("/auth/login")
+        return
+      }
+
+      await storage.addSeed({
+        name: { en: formData.seedName, ta: formData.seedName },
+        farmer: { en: user.name, ta: user.name },
+        location: { en: `${formData.village}, ${formData.district}`, ta: `${formData.village}, ${formData.district}` },
+        price: parseFloat(formData.price),
+        category: { en: formData.category, ta: formData.category },
+        variety: formData.variety,
+        description: formData.description,
+        quantity: formData.quantity,
+        minimumOrder: formData.minimumOrder,
+        district: formData.district,
+        village: formData.village,
+        phone: formData.phone,
+        whatsapp: formData.whatsapp,
+        email: formData.email,
+        organic: formData.organic,
+        traditional: formData.traditional,
+        nonGmo: formData.nonGmo,
+        pesticideFree: formData.pesticideFree,
+        tags: [
+          formData.nonGmo ? "Non-GMO" : "",
+          formData.pesticideFree ? "Pesticide Free" : ""
+        ].filter(Boolean),
+        image: "", // Placeholder
+        farmerId: userId,
+        status: "active",
+      })
+
+      router.push("/farmer/dashboard")
+    } catch (error) {
+      console.error("Error adding seed:", error)
+    }
   }
 
   const handleInputChange = (field: keyof FormData, value: string | boolean) => {
