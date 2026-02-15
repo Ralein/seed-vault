@@ -133,54 +133,64 @@ export default function HomePage() {
   if (!mounted) return null
 
   return (
-    <div className="min-h-screen relative overflow-hidden font-sans">
-      {/* Cinematic Hero Video Background - Restricted to Top Area */}
+    <div className="min-h-screen relative overflow-hidden">
+      {/* Cinematic Hero Video Background */}
       <div className="absolute top-0 left-0 w-full h-[100vh] -z-20 overflow-hidden pointer-events-none">
         <video
           autoPlay
           loop
           muted
           playsInline
-          className="w-full h-full object-cover opacity-60 dark:opacity-40 scale-100"
+          className="w-full h-full object-cover opacity-100 scale-[1.05] object-[center_top] transition-opacity duration-1000"
         >
           <source src="/bg.webm" type="video/webm" />
         </video>
-        {/* Base dark overlay to replace root background */}
-        <div className="absolute inset-0 bg-background/40 -z-10" />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-background z-0" />
-        <div className="absolute bottom-0 left-0 w-full h-[40vh] bg-gradient-to-t from-background via-background/90 to-transparent z-10" />
+        {/* Balanced Overlays */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/60 to-black z-[-5]" />
+        <div className="absolute bottom-0 left-0 w-full h-[60vh] bg-gradient-to-t from-black via-black/90 to-transparent z-[-4]" />
       </div>
 
       {/* Header */}
-      <header className="sticky top-0 z-50 backdrop-blur-md bg-background/5 border-b border-white/5">
+      <header className="sticky top-0 z-50 backdrop-blur-lg bg-background/10 border-b border-white/5">
         <div className="container mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
             <motion.div
               initial={{ x: -10, opacity: 0 }}
               animate={{ x: 0, opacity: 1 }}
-              className="flex items-center space-x-3"
+              className="flex items-center space-x-3 group cursor-pointer"
             >
-              <div className="bg-primary/90 p-1.5 rounded-lg shadow-xl shadow-primary/20">
-                <Leaf className="h-5 w-5 text-white" />
+              <div className="bg-primary p-2 rounded-lg shadow-xl shadow-primary/20 group-hover:rotate-6 transition-transform duration-300">
+                <Leaf className="h-5 w-5 text-primary-foreground" />
               </div>
-              <h1 className="text-xl font-bold tracking-tight text-white uppercase letter-spacing-widest">
-                {t.title}
-              </h1>
+              <div className="flex flex-col">
+                <h1 className="text-xl font-bold tracking-tight text-white uppercase leading-none">
+                  {t.title}
+                </h1>
+                <span className="text-[10px] text-primary/60 font-bold tracking-widest uppercase mt-0.5">Seed Vault</span>
+              </div>
             </motion.div>
 
-            <div className="flex items-center space-x-4">
-              <Button variant="ghost" size="sm" className="rounded-full hidden md:flex font-medium text-[11px] text-white/70 hover:text-white uppercase tracking-wider" onClick={() => setLanguage(language === "en" ? "ta" : "en")}>
+            <div className="flex items-center space-x-6">
+            
+
+              <Button
+                variant="ghost"
+                size="sm"
+                className="rounded-full font-bold text-[10px] tracking-widest h-9 px-6 bg-white text-black hover:bg-primary hover:text-white transition-all"
+                onClick={() => setLanguage(language === "en" ? "ta" : "en")}
+              >
                 {language === "en" ? "தமிழ்" : "English"}
               </Button>
+
               {currentUser ? (
                 <Link href={currentUser.userType === "farmer" ? "/farmer/dashboard" : "/buyer/dashboard"}>
-                  <Button variant="secondary" className="rounded-full font-semibold text-[11px] tracking-widest h-9 px-6 bg-white/10 hover:bg-white/20 text-white backdrop-blur-md border-white/10 border">
+                  <Button className="rounded-full font-bold text-[10px] tracking-widest h-9 px-6 bg-primary/90 text-primary-foreground hover:bg-primary transition-all shadow-lg shadow-primary/10">
                     DASHBOARD
                   </Button>
                 </Link>
               ) : (
                 <Link href="/auth/login">
-                  <Button className="rounded-full font-semibold text-[11px] tracking-widest h-9 px-6 shadow-lg shadow-primary/20">
+                  <Button className="rounded-full font-bold text-[10px] tracking-widest h-9 px-6 bg-white text-black hover:bg-primary hover:text-white transition-all">
                     SIGN IN
                   </Button>
                 </Link>
@@ -191,20 +201,21 @@ export default function HomePage() {
       </header>
 
       {/* Hero Section */}
-      <section className="relative min-h-[85vh] flex items-center justify-center px-6">
+      <section className="relative min-h-[85vh] flex flex-col items-center justify-center px-6 ">
         <div className="container mx-auto text-center relative z-10 pt-10">
           <motion.div
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
+            transition={{ duration: 0.8 }}
           >
-            <Badge variant="outline" className="mb-6 rounded-full px-5 py-1.5 bg-white/5 text-white/80 border-white/10 uppercase tracking-[0.2em] text-[10px] font-medium backdrop-blur-sm">
-              Authentic Genetic Heritage
+            <Badge variant="outline" className="mb-8 px-4 py-1 rounded-full border-primary/20 bg-primary/5 text-primary text-[10px] font-bold uppercase tracking-widest inline-flex items-center gap-2 backdrop-blur-sm">
+              <Star className="h-3 w-3 fill-primary" />
+              Heritage Preservation
             </Badge>
-            <h2 className="text-6xl md:text-8xl lg:text-9xl font-bold text-white mb-8 leading-[1.05] tracking-tight max-w-6xl mx-auto drop-shadow-[0_8px_32px_rgba(0,0,0,0.6)]">
+            <h2 className="text-4xl md:text-6xl lg:text-7xl font-bold text-white mb-6 leading-[1.1] tracking-tight max-w-4xl mx-auto drop-shadow-lg">
               {t.subtitle}
             </h2>
-            <p className="text-xl md:text-2xl text-white/80 mb-14 max-w-3xl mx-auto leading-relaxed font-light drop-shadow-[0_4px_16px_rgba(0,0,0,0.4)]">
+            <p className="text-base md:text-lg text-white mb-10 max-w-2xl mx-auto leading-relaxed font-medium">
               {t.description}
             </p>
           </motion.div>
@@ -212,16 +223,16 @@ export default function HomePage() {
           <motion.div
             initial={{ y: 15, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.4, duration: 0.8 }}
-            className="flex flex-col md:flex-row items-center justify-center gap-4"
+            transition={{ delay: 0.3, duration: 0.8 }}
+            className="flex flex-col sm:flex-row items-center justify-center gap-4"
           >
-            <Link href="/buyer/dashboard">
-              <Button size="lg" className="rounded-full px-10 h-14 text-sm font-semibold tracking-wide shadow-xl shadow-primary/30">
-                Explore Marketplace
+            <Link href="/buyer/dashboard" className="w-full sm:w-auto">
+              <Button size="lg" className="w-full sm:w-auto rounded-full px-10 h-14 text-xs font-bold uppercase tracking-widest shadow-xl shadow-primary/20 bg-primary hover:scale-[1.02] active:scale-[0.98] transition-all">
+                Explore Library
               </Button>
             </Link>
-            <Link href="/farmer/dashboard">
-              <Button size="lg" variant="outline" className="rounded-full px-10 h-14 text-sm font-semibold tracking-wide bg-white/5 text-white border-white/10 hover:bg-white/10 backdrop-blur-sm">
+            <Link href="/farmer/dashboard" className="w-full sm:w-auto">
+              <Button size="lg" variant="outline" className="w-full sm:w-auto rounded-full px-10 h-14 text-xs font-bold uppercase tracking-widest bg-white/5 text-white border-white/10 hover:bg-white/10 backdrop-blur-sm">
                 For Farmers
               </Button>
             </Link>
@@ -229,235 +240,151 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Product Discovery Section */}
-      <section className="py-24 px-6 relative z-10">
+      {/* Featured Grid */}
+      <section className="py-24 px-6 bg-black relative">
         <div className="container mx-auto">
-          <div className="flex flex-col items-center mb-16">
-            <h3 className="text-2xl md:text-4xl font-bold text-foreground mb-10 tracking-tight">{t.featuredSeeds}</h3>
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+            <div>
+              <Badge className="bg-primary/10 text-primary border-none mb-3 text-[9px] font-bold uppercase tracking-widest rounded-full px-3">Heritage Genetics</Badge>
+              <h3 className="text-3xl md:text-4xl font-bold text-white tracking-tight uppercase">
+                {t.featuredSeeds}
+              </h3>
+            </div>
+          </div>
 
-            <div className="flex flex-col md:flex-row gap-3 w-full max-w-4xl bg-muted/50 p-2 rounded-2xl border border-border/50 backdrop-blur-xl">
-              <div className="relative flex-1 group">
-                <Search className="absolute left-4 top-3.5 h-4 w-4 text-muted-foreground transition-colors group-focus-within:text-primary" />
-                <Input
-                  placeholder={t.searchPlaceholder}
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-11 h-11 border-none bg-transparent focus-visible:ring-0 text-md rounded-xl"
-                />
-              </div>
-              <div className="h-11 w-px bg-border/50 hidden md:block" />
+          {/* Search & Filter Bar - Now Inside */}
+          <motion.div
+            initial={{ y: 20, opacity: 0 }}
+            whileInView={{ y: 0, opacity: 1 }}
+            viewport={{ once: true }}
+            className="glass-card p-3 rounded-2xl flex flex-col md:flex-row gap-3 items-center mb-12"
+          >
+            <div className="relative flex-1 w-full group">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-white/20 group-focus-within:text-primary transition-colors" />
+              <Input
+                placeholder={t.searchPlaceholder}
+                className="w-full pl-10 h-12 bg-white/5 border-white/5 focus:border-primary/30 focus:ring-primary/10 rounded-xl text-sm text-white placeholder:text-white/20"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+            <div className="flex gap-2 w-full md:w-auto">
               <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                <SelectTrigger className="w-full md:w-56 h-11 border-none bg-transparent focus:ring-0 text-sm font-medium">
-                  <div className="flex items-center">
-                    <Filter className="h-3.5 w-3.5 mr-2 opacity-50" />
-                    <SelectValue placeholder={t.filterBy} />
-                  </div>
+                <SelectTrigger className="w-full md:w-48 h-12 bg-white/5 border-white/5 rounded-xl text-white font-bold text-[10px] uppercase tracking-widest">
+                  <SelectValue placeholder={t.filterBy} />
                 </SelectTrigger>
-                <SelectContent className="rounded-xl shadow-2xl border-border/50 backdrop-blur-xl">
-                  <SelectItem value="all" className="font-medium">{t.allCategories}</SelectItem>
-                  {seedCategories.map((cat, idx) => (
-                    <SelectItem key={idx} value={cat[language]} className="py-2.5">
-                      <div className="flex items-center space-x-2">
-                        <span className="opacity-50">{cat.icon}</span>
-                        <span>{cat[language]}</span>
-                      </div>
+                <SelectContent className="bg-background border-white/10 rounded-xl">
+                  <SelectItem value="all" className="font-bold text-[10px] uppercase tracking-widest">{t.allCategories}</SelectItem>
+                  {seedCategories.map((cat) => (
+                    <SelectItem key={cat.en} value={cat.en} className="font-bold text-[10px] uppercase tracking-widest">
+                      {cat[language]}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
-          </div>
+          </motion.div>
 
-          <AnimatePresence mode="popLayout">
-            {filteredSeeds.length === 0 ? (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="w-full max-w-6xl mx-auto"
-              >
-                <div className="grid md:grid-cols-2 gap-12 items-center bg-card/30 backdrop-blur-md rounded-[2.5rem] p-8 md:p-12 border border-white/5 overflow-hidden relative group">
-                  <div className="absolute -top-24 -right-24 w-64 h-64 bg-primary/10 rounded-full blur-3xl group-hover:bg-primary/20 transition-all duration-700" />
-
-                  <div className="space-y-8 relative z-10">
-                    <div className="space-y-4">
-                      <Badge variant="outline" className="rounded-full px-4 py-1 bg-primary/10 text-primary border-primary/20 text-[10px] font-bold tracking-widest uppercase">
-                        Archive Preview
-                      </Badge>
-                      <h4 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground">
-                        Genetic Preservation Library
-                      </h4>
-                      <p className="text-muted-foreground leading-relaxed font-medium">
-                        Explore our digital archive of traditional seeds. We are currently updating our active marketplace with new arrivals from farmers across the region.
-                      </p>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-6">
-                      <div className="space-y-1">
-                        <p className="text-2xl font-bold text-foreground">120+</p>
-                        <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">Varieties Vaulted</p>
-                      </div>
-                      <div className="space-y-1">
-                        <p className="text-2xl font-bold text-foreground">42</p>
-                        <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">Partner Districts</p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center space-x-4">
-                      <div className="flex -space-x-2">
-                        {[1, 2, 3].map((i) => (
-                          <div key={i} className="w-8 h-8 rounded-full border-2 border-background bg-muted overflow-hidden">
-                            <img src={`/placeholder-user.jpg`} alt="User" className="w-full h-full object-cover" />
-                          </div>
-                        ))}
-                      </div>
-                      <p className="text-[11px] text-muted-foreground font-medium">Joined by 200+ Conservationists</p>
-                    </div>
-                  </div>
-
-                  <div className="relative group">
-                    <div className="aspect-[4/5] bg-gradient-to-tr from-primary/10 to-transparent rounded-[2rem] border border-white/5 overflow-hidden flex items-center justify-center group-hover:border-primary/20 transition-all duration-500">
-                      <Leaf className="h-24 w-24 text-primary/20 group-hover:scale-110 transition-all duration-500 group-hover:rotate-12" />
-
-                      <div className="absolute bottom-6 left-6 right-6 p-5 bg-background/60 backdrop-blur-xl rounded-2xl border border-white/10 shadow-2xl translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500">
-                        <p className="text-xs font-bold text-foreground mb-1">Upcoming Arrival</p>
-                        <p className="text-[10px] text-muted-foreground font-medium">Bhavani Kavuni Traditional Rice</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-            ) : (
-              <motion.div
-                layout
-                className="grid md:grid-cols-2 lg:grid-cols-3 gap-6"
-              >
-                {filteredSeeds.map((seed) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <AnimatePresence mode="popLayout">
+              {filteredSeeds.length > 0 ? (
+                filteredSeeds.map((seed, index) => (
                   <motion.div
                     key={seed.id}
                     layout
-                    initial={{ opacity: 0, scale: 0.98 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.98 }}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.05 }}
+                    viewport={{ once: true }}
                   >
-                    <Card className="group h-full flex flex-col border border-border/40 overflow-hidden hover:border-primary/30 transition-all duration-300 shadow-sm hover:shadow-xl hover:shadow-primary/5 bg-card/50 backdrop-blur-sm">
-                      <div className="aspect-[16/10] relative bg-muted overflow-hidden">
-                        {seed.image ? (
-                          <img
-                            src={seed.image}
-                            alt={seed.name[language]}
-                            className="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center">
-                            <Leaf className="h-10 w-10 text-muted-foreground/10" />
-                          </div>
-                        )}
-                        <div className="absolute top-3 left-3 flex flex-col gap-1.5">
-                          {seed.organic && (
-                            <Badge className="bg-emerald-500/80 text-white backdrop-blur-md border-none px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider">
-                              {t.organic}
-                            </Badge>
-                          )}
-                          {seed.traditional && (
-                            <Badge className="bg-amber-500/80 text-white backdrop-blur-md border-none px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider">
-                              {t.traditional}
-                            </Badge>
-                          )}
+                    <Card className="glass-card overflow-hidden group border-white/5 hover:border-primary/20 rounded-2xl">
+                      <div className="aspect-[16/10] relative overflow-hidden bg-white/5">
+                        <img
+                          src={seed.image || "https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?auto=format&fit=crop&q=80&w=800"}
+                          alt={seed.name[language]}
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                        <div className="absolute top-4 left-4 flex flex-col gap-2">
+                          <Badge className="bg-black/40 backdrop-blur-md text-white border-none py-1 px-2 rounded-lg text-[9px] font-bold uppercase tracking-widest">{seed.category[language]}</Badge>
                         </div>
-                        {currentUser?.userType === "buyer" && (
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            className="absolute top-3 right-3 h-8 w-8 bg-black/10 hover:bg-black/20 backdrop-blur-md rounded-full text-white"
-                            onClick={() => handleWishlistToggle(seed.id)}
-                          >
-                            <Heart className={`h-4 w-4 ${wishlist.includes(seed.id) ? "fill-primary text-primary" : ""}`} />
-                          </Button>
-                        )}
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className={`absolute top-4 right-4 rounded-full w-9 h-9 glass ${wishlist.includes(seed.id) ? "text-primary" : "text-white/40"}`}
+                          onClick={() => handleWishlistToggle(seed.id)}
+                        >
+                          <Heart className={`h-4 w-4 ${wishlist.includes(seed.id) ? "fill-current" : ""}`} />
+                        </Button>
                       </div>
-
-                      <CardHeader className="p-5 pb-2">
-                        <div className="flex justify-between items-start">
-                          <CardTitle className="text-xl font-bold text-foreground group-hover:text-primary transition-colors">
+                      <CardHeader className="p-6">
+                        <div className="flex justify-between items-start mb-1">
+                          <CardTitle className="text-xl font-bold text-white group-hover:text-primary transition-colors uppercase tracking-tight">
                             {seed.name[language]}
                           </CardTitle>
-                          {seed.rating > 0 && (
-                            <div className="flex items-center text-amber-500">
-                              <Star className="h-3.5 w-3.5 fill-amber-500 mr-1" />
-                              <span className="text-xs font-bold">{seed.rating}</span>
-                            </div>
-                          )}
+                          <span className="text-primary font-bold text-sm">₹{seed.price}</span>
                         </div>
-                        <div className="flex items-center mt-1 text-muted-foreground text-xs font-medium">
-                          <MapPin className="h-3 w-3 mr-1 opacity-50" />
-                          {seed.location[language]}
-                        </div>
+                        <CardDescription className="text-white/30 font-medium text-[10px] uppercase tracking-wider flex items-center gap-2">
+                          {seed.farmer[language]} • {seed.location[language]}
+                        </CardDescription>
                       </CardHeader>
-
-                      <CardContent className="p-5 flex-1 flex flex-col pt-0">
-                        <div className="mt-auto space-y-4">
-                          <div className="flex justify-between items-end border-t border-border/50 pt-4">
-                            <div>
-                              <p className="text-[10px] font-bold text-muted-foreground uppercase mb-0.5">{t.perKg}</p>
-                              <span className="text-2xl font-bold text-foreground">₹{seed.price}</span>
-                            </div>
-                            <div className="text-right">
-                              <p className="text-[10px] font-bold text-muted-foreground uppercase mb-0.5">{t.available}</p>
-                              <span className="text-sm font-semibold text-foreground">{seed.quantity}</span>
-                            </div>
-                          </div>
-
-                          <div className="grid grid-cols-2 gap-2">
-                            <Link href={`/seed/${seed.id}`} className="w-full">
-                              <Button className="w-full rounded-lg h-10 text-[11px] font-bold uppercase tracking-wider">
-                                {t.viewDetails}
-                              </Button>
-                            </Link>
-                            <Button variant="outline" className="rounded-lg h-10 text-[11px] font-bold uppercase tracking-wider border-border/50 hover:bg-muted">
-                              <MessageCircle className="h-3.5 w-3.5 mr-2" />
-                              {t.contactFarmer}
-                            </Button>
-                          </div>
-                        </div>
+                      <CardContent className="px-6 pb-6">
+                        <Link href={`/seeds/${seed.id}`}>
+                          <Button className="w-full rounded-xl h-10 bg-white/5 border border-white/5 text-white hover:bg-white/10 font-bold text-[10px] uppercase tracking-widest">
+                            {t.viewDetails}
+                          </Button>
+                        </Link>
                       </CardContent>
                     </Card>
                   </motion.div>
-                ))}
-              </motion.div>
-            )}
-          </AnimatePresence>
+                ))
+              ) : (
+                <div className="col-span-full text-center py-20 glass-card rounded-2xl">
+                  <p className="text-white/40 text-sm font-medium">{t.noSeeds}</p>
+                </div>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="bg-foreground text-background py-20 relative overflow-hidden">
-        <div className="container mx-auto px-6">
-          <div className="flex flex-col md:flex-row justify-between items-start gap-12 border-b border-white/5 pb-16">
+      <footer className="bg-black py-16 px-6 border-t border-white/5">
+        <div className="container mx-auto">
+          <div className="flex flex-col md:flex-row justify-between items-start gap-12">
             <div className="max-w-xs">
-              <div className="flex items-center space-x-2 mb-6 text-primary">
-                <Leaf className="h-6 w-6" />
-                <span className="text-xl font-bold tracking-tight uppercase">{t.title}</span>
+              <div className="flex items-center space-x-2 mb-6">
+                <Leaf className="h-5 w-5 text-primary" />
+                <h1 className="text-lg font-bold tracking-tight text-white uppercase">{t.title}</h1>
               </div>
-              <p className="text-muted-foreground text-sm leading-relaxed">
-                {language === "en"
-                  ? "Preserving traditional seeds, connecting communities, and honoring the heritage of organic farming."
-                  : "பாரம்பரிய விதைகளைப் பாதுகாத்தல், சமூகங்களை இணைத்தல் மற்றும் இயற்கை விவசாயத்தின் பாரம்பரியத்தை கௌரவித்தல்."}
+              <p className="text-white/30 text-xs font-medium leading-relaxed">
+                Empowering traditional farmers and preserving organic heritage through a decentralized marketplace.
               </p>
             </div>
 
             <div className="grid grid-cols-2 gap-12">
-              <div className="flex flex-col items-center">
-                <span className="text-3xl font-bold text-primary mb-1 tracking-tighter">50+</span>
-                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest text-center">Heritage Farmers</span>
+              <div>
+                <h4 className="text-white font-bold text-[10px] uppercase tracking-widest mb-6">Explore</h4>
+                <ul className="flex flex-col gap-3">
+                  {["Marketplace", "Communities", "About"].map((item) => (
+                    <li key={item}><Link href="#" className="text-white/30 hover:text-white text-xs font-medium transition-colors">{item}</Link></li>
+                  ))}
+                </ul>
               </div>
-              <div className="flex flex-col items-center">
-                <span className="text-3xl font-bold text-primary mb-1 tracking-tighter">200+</span>
-                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest text-center">Traditional Varieties</span>
+              <div>
+                <h4 className="text-white font-bold text-[10px] uppercase tracking-widest mb-6">Legal</h4>
+                <ul className="flex flex-col gap-3">
+                  {["Privacy", "Terms", "Contact"].map((item) => (
+                    <li key={item}><Link href="#" className="text-white/30 hover:text-white text-xs font-medium transition-colors">{item}</Link></li>
+                  ))}
+                </ul>
               </div>
             </div>
           </div>
-          <div className="pt-8 text-center text-muted-foreground text-[10px] font-medium uppercase tracking-[0.2em]">
-            © {new Date().getFullYear()} {t.title} Genetic Library. All Rights Reserved.
+
+          <div className="mt-16 pt-8 border-t border-white/5">
+            <p className="text-[9px] font-bold text-white/20 uppercase tracking-widest">
+              © 2026 Uzhavan. All rights Reserved.
+            </p>
           </div>
         </div>
       </footer>

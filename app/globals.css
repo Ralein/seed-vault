@@ -35,8 +35,9 @@ body {
     --ring: 142 76% 36%;
     --radius: 0.75rem;
   }
+
   .dark {
-    --background: 140 10% 5%;
+    --background: 0 0% 0%;
     --foreground: 120 10% 95%;
     --card: 140 10% 8%;
     --card-foreground: 120 10% 95%;
@@ -78,6 +79,7 @@ body {
   * {
     @apply border-border;
   }
+
   body {
     @apply bg-background text-foreground;
   }
