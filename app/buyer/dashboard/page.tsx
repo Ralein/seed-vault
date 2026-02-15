@@ -22,15 +22,12 @@ import {
   Package,
   History,
   User as UserIcon,
-  Sun,
-  Moon
 } from "lucide-react"
 import Link from "next/link"
-import { storage } from "@/lib/storage"
+import * as storage from "@/lib/storage"
 import type { Seed, User, Order, Wishlist } from "@/lib/types"
 import { motion, AnimatePresence } from "framer-motion"
 import { useRouter } from "next/navigation"
-import { useTheme } from "next-themes"
 
 const translations = {
   en: {
@@ -110,7 +107,6 @@ export default function BuyerDashboard() {
   const [orders, setOrders] = useState<Order[]>([])
   const [cartCount, setCartCount] = useState(0)
   const [mounted, setMounted] = useState(false)
-  const { theme, setTheme } = useTheme()
   const router = useRouter()
 
   useEffect(() => setMounted(true), [])
@@ -188,9 +184,6 @@ export default function BuyerDashboard() {
           </Link>
 
           <div className="flex items-center space-x-4">
-            <Button variant="ghost" size="icon" className="rounded-full" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
-              {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-            </Button>
             <Button variant="outline" size="sm" className="rounded-full font-bold text-xs" onClick={() => setLanguage(language === "en" ? "ta" : "en")}>
               {language === "en" ? "தமிழ்" : "English"}
             </Button>

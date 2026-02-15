@@ -20,7 +20,7 @@ import {
     Weight
 } from "lucide-react"
 import Link from "next/link"
-import { storage } from "@/lib/storage"
+import * as storage from "@/lib/storage"
 import type { Seed, User } from "@/lib/types"
 import { motion } from "framer-motion"
 import { useRouter } from "next/navigation"

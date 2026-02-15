@@ -10,12 +10,11 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Sprout, Upload, ArrowLeft, Moon, Sun } from "lucide-react"
+import { Sprout, Upload, ArrowLeft } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useTheme } from "next-themes"
-import { storage } from "@/lib/storage"
-import type { Seed, User } from "@/lib/types"
+import * as storage from "@/lib/storage"
+import type { User } from "@/lib/types"
 
 const translations = {
   en: {
@@ -173,7 +172,6 @@ export default function AddSeedPage() {
   })
   const [errors, setErrors] = useState<FormErrors>({})
   const router = useRouter()
-  const { theme, setTheme } = useTheme()
 
   const t = translations[language]
 
@@ -248,7 +246,7 @@ export default function AddSeedPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen bg-gray-950">
       {/* Header */}
       <header className="bg-white dark:bg-gray-800 shadow-sm border-b dark:border-gray-700">
         <div className="container mx-auto px-4 py-4">
@@ -264,10 +262,6 @@ export default function AddSeedPage() {
               </div>
             </div>
             <div className="flex gap-2">
-              <Button variant="outline" size="sm" onClick={() => setTheme(theme === "light" ? "dark" : "light")}>
-                {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
-                {theme === "light" ? "Dark" : "Light"}
-              </Button>
               <Button variant="outline" size="sm" onClick={() => setLanguage(language === "en" ? "ta" : "en")}>
                 {language === "en" ? "தமிழ்" : "English"}
               </Button>

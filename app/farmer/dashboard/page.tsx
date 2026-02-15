@@ -16,16 +16,13 @@ import {
   Trash2,
   Phone,
   Mail,
-  Moon,
-  Sun,
   LogOut,
   Users,
   Leaf,
 } from "lucide-react"
-import { useTheme } from "next-themes"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { storage } from "@/lib/storage"
+import * as storage from "@/lib/storage"
 import type { Seed, User, Inquiry } from "@/lib/types"
 
 const translations = {
@@ -129,7 +126,6 @@ export default function FarmerDashboard() {
     activeInquiries: 0,
     totalEarnings: 0,
   })
-  const { theme, setTheme } = useTheme()
   const router = useRouter()
   const [mounted, setMounted] = useState(false)
 
@@ -213,9 +209,6 @@ export default function FarmerDashboard() {
           </Link>
 
           <div className="flex items-center space-x-4">
-            <Button variant="ghost" size="icon" className="rounded-full" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
-              {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-            </Button>
             <Button variant="outline" size="sm" className="rounded-full font-bold text-xs" onClick={() => setLanguage(language === "en" ? "ta" : "en")}>
               {language === "en" ? "தமிழ்" : "English"}
             </Button>

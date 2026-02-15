@@ -22,11 +22,7 @@ const mapUser = (u: any): User => ({
 // --- Individual Server Actions ---
 
 export async function getSeeds(): Promise<Seed[]> {
-    const allSeeds = await db.query.seeds.findMany({
-        with: {
-            farmerRef: true
-        }
-    })
+    const allSeeds = await db.select().from(seeds)
     return allSeeds.map((s: any) => ({
         ...s,
         dateAdded: s.dateAdded.toISOString(),
@@ -241,27 +237,4 @@ export async function getCurrentUser(): Promise<User | null> {
 export async function logout() {
 }
 
-// --- Backward Compatibility ---
-export const storage = {
-    getSeeds,
-    addSeed,
-    updateSeed,
-    deleteSeed,
-    getUsers,
-    addUser,
-    getUserById,
-    getUserByEmail,
-    getInquiries,
-    addInquiry,
-    getWishlist,
-    addToWishlist,
-    removeFromWishlist,
-    getCart,
-    addToCart,
-    removeFromCart,
-    clearCart,
-    getOrders,
-    createOrder,
-    getCurrentUser,
-    logout,
-}
+// --- Deleted storage object for Server Action compliance ---

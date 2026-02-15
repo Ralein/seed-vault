@@ -10,11 +10,10 @@ import { Label } from "@/components/ui/label"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Sprout, Users, Moon, Sun } from "lucide-react"
-import { useTheme } from "next-themes"
+import { Sprout, Users } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { storage } from "@/lib/storage"
+import * as storage from "@/lib/storage"
 
 const translations = {
   en: {
@@ -118,7 +117,6 @@ export default function RegisterPage() {
   const [error, setError] = useState("")
   const [success, setSuccess] = useState("")
   const [isLoading, setIsLoading] = useState(false)
-  const { theme, setTheme } = useTheme()
   const router = useRouter()
 
   const t = translations[language]
@@ -179,7 +177,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-green-50 to-white dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gray-950 flex items-center justify-center p-4">
       <div className="w-full max-w-2xl">
         {/* Header */}
         <div className="text-center mb-8">
@@ -191,9 +189,6 @@ export default function RegisterPage() {
           <p className="text-gray-600 dark:text-gray-300">{t.subtitle}</p>
 
           <div className="flex items-center justify-center space-x-2 mt-4">
-            <Button variant="outline" size="sm" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
-              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            </Button>
             <Button variant="outline" size="sm" onClick={() => setLanguage(language === "en" ? "ta" : "en")}>
               {language === "en" ? "தமிழ்" : "English"}
             </Button>
