@@ -63,6 +63,32 @@ export interface Wishlist {
   dateAdded: string
 }
 
+export interface CartItem {
+  id: string
+  buyerId: string
+  seedId: string
+  quantity: number
+  dateAdded: string
+}
+
+export interface Order {
+  id: string
+  buyerId: string
+  buyerName: string
+  items: {
+    seedId: string
+    seedName: { en: string; ta: string }
+    quantity: number
+    price: number
+    farmerId: string
+  }[]
+  totalAmount: number
+  status: "pending" | "confirmed" | "shipped" | "delivered" | "cancelled"
+  date: string
+  shippingAddress: string
+  paymentMethod: string
+}
+
 // Storage functions
 export const storage = {
   // Seeds
@@ -218,4 +244,69 @@ export const storage = {
     const filtered = wishlist.filter((item) => !(item.buyerId === buyerId && item.seedId === seedId))
     storage.saveWishlist(filtered)
   },
+
+  // Cart
+  getCart: (buyerId: string): CartItem[] => {
+    if (typeof window === "undefined") return []
+    const cart = localStorage.getItem(`uzhavan_cart_${buyerId}`)
+    return cart ? JSON.parse(cart) : []
+  },
+
+  saveCart: (buyerId: string, items: CartItem[]) => {
+    if (typeof window === "undefined") return
+    localStorage.setItem(`uzhavan_cart_${buyerId}`, JSON.stringify(items))
+  },
+
+  addToCart: (buyerId: string, seedId: string, quantity: number) => {
+    const cart = storage.getCart(buyerId)
+    const existingIndex = cart.findIndex(item => item.seedId === seedId)
+    if (existingIndex > -1) {
+      cart[existingIndex].quantity += quantity
+    } else {
+      cart.push({
+        id: Date.now().toString(),
+        buyerId,
+        seedId,
+        quantity,
+        dateAdded: new Date().toISOString()
+      })
+    }
+    storage.saveCart(buyerId, cart)
+  },
+
+  removeFromCart: (buyerId: string, itemId: string) => {
+    const cart = storage.getCart(buyerId)
+    const filtered = cart.filter(item => item.id !== itemId)
+    storage.saveCart(buyerId, filtered)
+  },
+
+  clearCart: (buyerId: string) => {
+    if (typeof window === "undefined") return
+    localStorage.removeItem(`uzhavan_cart_${buyerId}`)
+  },
+
+  // Orders
+  getOrders: (): Order[] => {
+    if (typeof window === "undefined") return []
+    const orders = localStorage.getItem("uzhavan_orders")
+    return orders ? JSON.parse(orders) : []
+  },
+
+  saveOrders: (orders: Order[]) => {
+    if (typeof window === "undefined") return
+    localStorage.setItem("uzhavan_orders", JSON.stringify(orders))
+  },
+
+  createOrder: (order: Omit<Order, "id" | "date" | "status">) => {
+    const orders = storage.getOrders()
+    const newOrder: Order = {
+      ...order,
+      id: `ORD-${Date.now()}`,
+      date: new Date().toISOString(),
+      status: "pending"
+    }
+    orders.push(newOrder)
+    storage.saveOrders(orders)
+    return newOrder
+  }
 }

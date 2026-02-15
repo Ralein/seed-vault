@@ -9,7 +9,7 @@ const inter = Inter({ subsets: ["latin"] })
 export const metadata: Metadata = {
   title: "Uzhavan Organic Seed Vault",
   description: "Connecting Traditional Farmers with Seed Buyers",
-    generator: 'v0.dev'
+    generator: 'seed-vault'
 }
 
 export default function RootLayout({

@@ -19,6 +19,8 @@ import {
   Moon,
   Sun,
   LogOut,
+  Users,
+  Leaf,
 } from "lucide-react"
 import { useTheme } from "next-themes"
 import Link from "next/link"
@@ -88,6 +90,32 @@ const translations = {
   },
 }
 
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  BarChart,
+  Bar,
+  Cell
+} from 'recharts'
+
+// Mock chart data (in real app, this would be computed from seed views/inquiries history)
+const chartData = [
+  { name: 'Mon', views: 40, inquiries: 2 },
+  { name: 'Tue', views: 30, inquiries: 1 },
+  { name: 'Wed', views: 65, inquiries: 4 },
+  { name: 'Thu', views: 45, inquiries: 3 },
+  { name: 'Fri', views: 90, inquiries: 7 },
+  { name: 'Sat', views: 120, inquiries: 12 },
+  { name: 'Sun', views: 80, inquiries: 5 },
+]
+
 export default function FarmerDashboard() {
   const [language, setLanguage] = useState<"en" | "ta">("en")
   const [activeTab, setActiveTab] = useState("overview")
@@ -102,6 +130,9 @@ export default function FarmerDashboard() {
   })
   const { theme, setTheme } = useTheme()
   const router = useRouter()
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => setMounted(true), [])
 
   const t = translations[language]
 
@@ -114,17 +145,14 @@ export default function FarmerDashboard() {
 
     setCurrentUser(user)
 
-    // Load farmer's seeds
     const allSeeds = storage.getSeeds()
     const farmerSeeds = allSeeds.filter((seed) => seed.farmerId === user.id)
     setSeeds(farmerSeeds)
 
-    // Load inquiries for farmer's seeds
     const allInquiries = storage.getInquiries()
     const farmerInquiries = allInquiries.filter((inquiry) => inquiry.farmerId === user.id)
     setInquiries(farmerInquiries)
 
-    // Calculate stats
     const totalViews = farmerSeeds.reduce((sum, seed) => sum + seed.views, 0)
     const activeInquiries = farmerInquiries.filter((inquiry) => inquiry.status === "pending").length
     const totalEarnings = farmerSeeds.reduce((sum, seed) => sum + seed.price * Number.parseInt(seed.quantity || "0"), 0)
@@ -149,183 +177,206 @@ export default function FarmerDashboard() {
     }
   }
 
-  const handleStatusChange = (seedId: string, newStatus: "active" | "soldOut" | "pending") => {
-    const updatedSeed = storage.updateSeed(seedId, { status: newStatus })
-    if (updatedSeed) {
-      setSeeds((prev) => prev.map((seed) => (seed.id === seedId ? updatedSeed : seed)))
-    }
-  }
-
-  if (!currentUser) {
-    return <div>Loading...</div>
-  }
+  if (!mounted || !currentUser) return null
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen bg-background relative overflow-hidden">
+      {/* Background Decor */}
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[100px] -z-10" />
+      <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-accent/5 rounded-full blur-[80px] -z-10" />
+
       {/* Header */}
-      <header className="bg-white dark:bg-gray-800 shadow-sm border-b dark:border-gray-700">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <Link href="/" className="flex items-center space-x-2">
-                <Sprout className="h-8 w-8 text-green-600" />
-                <span className="text-xl font-bold text-green-800 dark:text-green-400">Uzhavan</span>
-              </Link>
-              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{t.dashboard}</h1>
+      <header className="sticky top-0 z-50 glass border-b border-primary/10">
+        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
+          <Link href="/" className="flex items-center space-x-3">
+            <div className="bg-primary p-2 rounded-xl">
+              <Leaf className="h-6 w-6 text-white" />
             </div>
-            <div className="flex items-center space-x-4">
-              <Button variant="outline" size="sm" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
-                {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-              </Button>
-              <Button variant="outline" size="sm" onClick={() => setLanguage(language === "en" ? "ta" : "en")}>
-                {language === "en" ? "தமிழ்" : "English"}
-              </Button>
-              <Button asChild>
-                <Link href="/farmer/add-seed">
-                  <Plus className="h-4 w-4 mr-2" />
-                  {t.addNewSeed}
-                </Link>
-              </Button>
-              <Button variant="outline" onClick={handleLogout}>
-                <LogOut className="h-4 w-4 mr-2" />
-                {t.logout}
-              </Button>
-            </div>
+            <span className="text-2xl font-black tracking-tighter text-primary">UZHAVAN</span>
+          </Link>
+
+          <div className="flex items-center space-x-4">
+            <Button variant="ghost" size="icon" className="rounded-full" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
+              {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+            </Button>
+            <Button variant="outline" size="sm" className="rounded-full font-bold text-xs" onClick={() => setLanguage(language === "en" ? "ta" : "en")}>
+              {language === "en" ? "தமிழ்" : "English"}
+            </Button>
+            <Button variant="ghost" className="rounded-full font-bold text-destructive hover:bg-destructive/10" onClick={handleLogout}>
+              <LogOut className="h-4 w-4 mr-2" /> {t.logout}
+            </Button>
           </div>
         </div>
       </header>
 
-      <div className="container mx-auto px-4 py-8">
-        <div className="mb-8">
-          <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-            {t.welcome}, {currentUser.name}!
-          </h2>
-          <p className="text-gray-600 dark:text-gray-300">
-            {language === "en"
-              ? "Manage your seed listings and connect with buyers"
-              : "உங்கள் விதை பட்டியல்களை நிர்வகிக்கவும் மற்றும் வாங்குபவர்களுடன் இணைக்கவும்"}
-          </p>
+      <div className="container mx-auto px-4 py-12">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+          <div>
+            <Badge variant="outline" className="mb-4 rounded-full px-4 py-1 font-bold text-primary border-primary/20 bg-primary/5">
+              {t.dashboard.toUpperCase()}
+            </Badge>
+            <h2 className="text-5xl font-black text-foreground tracking-tighter">
+              {t.welcome}, <span className="text-primary italic">{currentUser.name.split(' ')[0]}!</span>
+            </h2>
+            <p className="text-lg text-muted-foreground max-w-xl">
+              {language === "en"
+                ? "Manage your genetic seed bank and track your impact on traditional farming."
+                : "உங்கள் விதை வங்கியை நிர்வகிக்கவும் மற்றும் பாரம்பரிய விவசாயத்தில் உங்கள் தாக்கத்தைக் கண்காணிக்கவும்."}
+            </p>
+          </div>
+          <Link href="/farmer/add-seed">
+            <Button size="lg" className="rounded-2xl h-16 px-8 font-black tracking-widest shadow-xl shadow-primary/20">
+              <Plus className="h-6 w-6 mr-2" /> {t.addNewSeed.toUpperCase()}
+            </Button>
+          </Link>
         </div>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-4 mb-8 dark:bg-gray-800">
-            <TabsTrigger value="overview" className="dark:data-[state=active]:bg-gray-700">
-              {t.overview}
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-12">
+          <TabsList className="bg-muted/50 p-1.5 rounded-2xl w-full md:w-auto h-auto grid grid-cols-2 md:inline-flex border border-primary/5">
+            <TabsTrigger value="overview" className="rounded-xl px-8 py-3 font-bold data-[state=active]:bg-background data-[state=active]:shadow-lg tracking-tight uppercase text-xs">
+              <TrendingUp className="h-4 w-4 mr-2" /> {t.overview}
             </TabsTrigger>
-            <TabsTrigger value="seeds" className="dark:data-[state=active]:bg-gray-700">
-              {t.mySeeds}
+            <TabsTrigger value="seeds" className="rounded-xl px-8 py-3 font-bold data-[state=active]:bg-background data-[state=active]:shadow-lg tracking-tight uppercase text-xs">
+              <Package className="h-4 w-4 mr-2" /> {t.mySeeds}
             </TabsTrigger>
-            <TabsTrigger value="inquiries" className="dark:data-[state=active]:bg-gray-700">
-              {t.inquiries}
+            <TabsTrigger value="inquiries" className="rounded-xl px-8 py-3 font-bold data-[state=active]:bg-background data-[state=active]:shadow-lg tracking-tight uppercase text-xs">
+              <MessageCircle className="h-4 w-4 mr-2" /> {t.inquiries}
             </TabsTrigger>
-            <TabsTrigger value="profile" className="dark:data-[state=active]:bg-gray-700">
-              {t.profile}
+            <TabsTrigger value="profile" className="rounded-xl px-8 py-3 font-bold data-[state=active]:bg-background data-[state=active]:shadow-lg tracking-tight uppercase text-xs">
+              <Users className="h-4 w-4 mr-2" /> {t.profile}
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="overview" className="space-y-6">
-            {/* Stats Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              <Card className="dark:bg-gray-800 dark:border-gray-700">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium dark:text-gray-200">{t.totalSeeds}</CardTitle>
-                  <Package className="h-4 w-4 text-muted-foreground" />
+          <TabsContent value="overview" className="space-y-12">
+            {/* Stats Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+              <Card className="glass-card border-none rounded-[2.5rem]">
+                <CardHeader className="pb-2">
+                  <div className="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center mb-4">
+                    <Package className="h-6 w-6 text-primary" />
+                  </div>
+                  <CardTitle className="text-sm font-black uppercase tracking-widest text-muted-foreground">{t.totalSeeds}</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold dark:text-white">{stats.totalSeeds}</div>
-                  <p className="text-xs text-muted-foreground">
-                    {language === "en" ? "Active listings" : "செயலில் உள்ள பட்டியல்கள்"}
-                  </p>
+                  <div className="text-5xl font-black text-foreground italic tracking-tighter mb-1">{stats.totalSeeds}</div>
+                  <p className="text-xs font-bold text-primary italic uppercase tracking-tight">Preserved Varieties</p>
                 </CardContent>
               </Card>
 
-              <Card className="dark:bg-gray-800 dark:border-gray-700">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium dark:text-gray-200">{t.totalViews}</CardTitle>
-                  <Eye className="h-4 w-4 text-muted-foreground" />
+              <Card className="glass-card border-none rounded-[2.5rem]">
+                <CardHeader className="pb-2">
+                  <div className="w-12 h-12 bg-accent/10 rounded-2xl flex items-center justify-center mb-4">
+                    <Eye className="h-6 w-6 text-accent" />
+                  </div>
+                  <CardTitle className="text-sm font-black uppercase tracking-widest text-muted-foreground">{t.totalViews}</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold dark:text-white">{stats.totalViews}</div>
-                  <p className="text-xs text-muted-foreground">
-                    {language === "en" ? "Total seed views" : "மொத்த விதை பார்வைகள்"}
-                  </p>
+                  <div className="text-5xl font-black text-foreground italic tracking-tighter mb-1">{stats.totalViews}</div>
+                  <p className="text-xs font-bold text-accent italic uppercase tracking-tight">Discovery Impressions</p>
                 </CardContent>
               </Card>
 
-              <Card className="dark:bg-gray-800 dark:border-gray-700">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium dark:text-gray-200">{t.activeInquiries}</CardTitle>
-                  <MessageCircle className="h-4 w-4 text-muted-foreground" />
+              <Card className="glass-card border-none rounded-[2.5rem]">
+                <CardHeader className="pb-2">
+                  <div className="w-12 h-12 bg-blue-500/10 rounded-2xl flex items-center justify-center mb-4">
+                    <MessageCircle className="h-6 w-6 text-blue-500" />
+                  </div>
+                  <CardTitle className="text-sm font-black uppercase tracking-widest text-muted-foreground">{t.activeInquiries}</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold dark:text-white">{stats.activeInquiries}</div>
-                  <p className="text-xs text-muted-foreground">
-                    {language === "en" ? "Pending responses" : "நிலுவையில் உள்ள பதில்கள்"}
-                  </p>
+                  <div className="text-5xl font-black text-foreground italic tracking-tighter mb-1">{stats.activeInquiries}</div>
+                  <p className="text-xs font-bold text-blue-500 italic uppercase tracking-tight">Open Conversations</p>
                 </CardContent>
               </Card>
 
-              <Card className="dark:bg-gray-800 dark:border-gray-700">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium dark:text-gray-200">{t.totalEarnings}</CardTitle>
-                  <TrendingUp className="h-4 w-4 text-muted-foreground" />
+              <Card className="glass-card border-none rounded-[2.5rem] bg-premium-gradient">
+                <CardHeader className="pb-2">
+                  <div className="w-12 h-12 bg-emerald-500/10 rounded-2xl flex items-center justify-center mb-4">
+                    <TrendingUp className="h-6 w-6 text-emerald-500" />
+                  </div>
+                  <CardTitle className="text-sm font-black uppercase tracking-widest text-muted-foreground">{t.totalEarnings}</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold dark:text-white">₹{stats.totalEarnings.toLocaleString()}</div>
-                  <p className="text-xs text-muted-foreground">
-                    {language === "en" ? "Potential earnings" : "சாத்தியமான வருமானம்"}
-                  </p>
+                  <div className="text-4xl font-black text-foreground italic tracking-tighter mb-1">₹{stats.totalEarnings.toLocaleString()}</div>
+                  <p className="text-xs font-bold text-emerald-500 italic uppercase tracking-tight">Potential Impact</p>
                 </CardContent>
               </Card>
             </div>
 
-            {/* Recent Inquiries */}
-            <Card className="dark:bg-gray-800 dark:border-gray-700">
-              <CardHeader>
-                <CardTitle className="dark:text-white">{t.recentInquiries}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                {inquiries.length === 0 ? (
-                  <div className="text-center py-8">
-                    <MessageCircle className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                    <p className="text-gray-600 dark:text-gray-400">{t.noInquiries}</p>
+            {/* Analytics Section */}
+            <div className="grid lg:grid-cols-3 gap-8">
+              <Card className="lg:col-span-2 glass-card border-none rounded-[3rem] p-8">
+                <CardHeader className="px-0 pt-0 pb-8 flex flex-row items-center justify-between">
+                  <div>
+                    <CardTitle className="text-2xl font-black tracking-tighter uppercase italic">Awareness Trends</CardTitle>
+                    <CardDescription className="text-sm font-bold text-muted-foreground">Seed discovery vs Contact requests</CardDescription>
                   </div>
-                ) : (
-                  <div className="space-y-4">
-                    {inquiries.slice(0, 5).map((inquiry) => (
-                      <div
-                        key={inquiry.id}
-                        className="flex items-start justify-between p-4 border dark:border-gray-600 rounded-lg"
-                      >
-                        <div className="flex-1">
-                          <h4 className="font-semibold dark:text-white">{inquiry.seedName[language]}</h4>
-                          <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
-                            {language === "en" ? "From:" : "அனுப்பியவர்:"} {inquiry.buyerName}
-                          </p>
-                          <p className="text-sm dark:text-gray-300">{inquiry.message[language]}</p>
-                          <div className="flex items-center space-x-4 mt-2 text-xs text-gray-500 dark:text-gray-400">
-                            <span className="flex items-center">
-                              <Phone className="h-3 w-3 mr-1" />
-                              {inquiry.buyerPhone}
-                            </span>
-                            <span className="flex items-center">
-                              <Mail className="h-3 w-3 mr-1" />
-                              {inquiry.buyerEmail}
-                            </span>
-                          </div>
-                        </div>
-                        <div className="flex space-x-2">
-                          <Button size="sm" variant="outline">
-                            {t.contact}
-                          </Button>
-                          <Button size="sm">{t.reply}</Button>
-                        </div>
-                      </div>
-                    ))}
+                  <div className="flex items-center space-x-4 text-[10px] font-black uppercase tracking-widest">
+                    <div className="flex items-center"><div className="w-3 h-3 bg-primary rounded-full mr-2" /> Views</div>
+                    <div className="flex items-center"><div className="w-3 h-3 bg-accent rounded-full mr-2" /> Inquiries</div>
                   </div>
-                )}
-              </CardContent>
-            </Card>
+                </CardHeader>
+                <CardContent className="h-[350px] p-0">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+                      <defs>
+                        <linearGradient id="colorViews" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
+                          <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} strokeOpacity={0.1} />
+                      <XAxis
+                        dataKey="name"
+                        axisLine={false}
+                        tickLine={false}
+                        tick={{ fill: 'currentColor', opacity: 0.4, fontSize: 10, fontWeight: 900 }}
+                      />
+                      <YAxis
+                        axisLine={false}
+                        tickLine={false}
+                        tick={{ fill: 'currentColor', opacity: 0.4, fontSize: 10, fontWeight: 900 }}
+                      />
+                      <Tooltip
+                        contentStyle={{ backgroundColor: 'hsl(var(--background))', border: 'none', borderRadius: '1rem', boxShadow: '0 20px 50px rgba(0,0,0,0.1)' }}
+                        itemStyle={{ fontWeight: 900, fontSize: '12px' }}
+                      />
+                      <Area type="monotone" dataKey="views" stroke="#10b981" strokeWidth={4} fillOpacity={1} fill="url(#colorViews)" />
+                      <Area type="monotone" dataKey="inquiries" stroke="#f59e0b" strokeWidth={4} fill="transparent" />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+
+              <Card className="glass-card border-none rounded-[3rem] p-8 flex flex-col">
+                <CardHeader className="px-0 pt-0 pb-8">
+                  <CardTitle className="text-2xl font-black tracking-tighter uppercase italic text-primary">Inquiry Performance</CardTitle>
+                </CardHeader>
+                <CardContent className="flex-1 flex flex-col">
+                  <div className="flex-1 min-h-[200px]">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={seeds.slice(0, 4)}>
+                        <Bar dataKey="views" radius={[8, 8, 8, 8]}>
+                          {seeds.map((entry, index) => (
+                            <Cell key={`cell-${index}`} fill={index % 2 === 0 ? '#10b981' : '#f59e0b'} fillOpacity={0.8} />
+                          ))}
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                  <div className="mt-8 space-y-4">
+                    <div className="flex justify-between items-center text-xs font-black uppercase tracking-widest text-muted-foreground border-b border-primary/5 pb-2">
+                      <span>Top Variety</span>
+                      <span className="text-foreground italic">{seeds[0]?.name[language] || "N/A"}</span>
+                    </div>
+                    <div className="flex justify-between items-center text-xs font-black uppercase tracking-widest text-muted-foreground border-b border-primary/5 pb-2">
+                      <span>Response Rate</span>
+                      <span className="text-emerald-500 italic">92%</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
 
           <TabsContent value="seeds" className="space-y-6">

@@ -130,9 +130,30 @@ const districts = [
   "Kanchipuram",
 ]
 
+interface FormData {
+  seedName: string
+  category: string
+  variety: string
+  description: string
+  price: string
+  quantity: string
+  minimumOrder: string
+  district: string
+  village: string
+  phone: string
+  whatsapp: string
+  email: string
+  organic: boolean
+  traditional: boolean
+  nonGmo: boolean
+  pesticideFree: boolean
+}
+
+type FormErrors = Partial<Record<keyof FormData, string>>
+
 export default function AddSeedPage() {
   const [language, setLanguage] = useState<"en" | "ta">("en")
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<FormData>({
     seedName: "",
     category: "",
     variety: "",
@@ -150,7 +171,7 @@ export default function AddSeedPage() {
     nonGmo: false,
     pesticideFree: false,
   })
-  const [errors, setErrors] = useState({})
+  const [errors, setErrors] = useState<FormErrors>({})
   const router = useRouter()
   const { theme, setTheme } = useTheme()
 
@@ -168,7 +189,7 @@ export default function AddSeedPage() {
     e.preventDefault()
 
     // Validate form
-    const validationErrors: any = {}
+    const validationErrors: FormErrors = {}
     if (!formData.seedName) validationErrors.seedName = "Seed Name is required"
     if (!formData.category) validationErrors.category = "Category is required"
     if (!formData.price) validationErrors.price = "Price is required"
@@ -189,8 +210,8 @@ export default function AddSeedPage() {
     router.push("/farmer/dashboard")
   }
 
-  const handleInputChange = (field: string, value: string | boolean) => {
-    setFormData((prev) => ({ ...prev, [field]: value }))
+  const handleInputChange = (field: keyof FormData, value: string | boolean) => {
+    setFormData((prev: FormData) => ({ ...prev, [field]: value }))
   }
 
   return (
@@ -255,7 +276,7 @@ export default function AddSeedPage() {
                     <Label htmlFor="category" className="text-gray-700 dark:text-gray-300">
                       {t.category}
                     </Label>
-                    <Select value={formData.category} onValueChange={(value) => handleInputChange("category", value)}>
+                    <Select value={formData.category} onValueChange={(value: string) => handleInputChange("category", value)}>
                       <SelectTrigger className="bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-gray-100">
                         <SelectValue placeholder={t.selectCategory} />
                       </SelectTrigger>
@@ -369,7 +390,7 @@ export default function AddSeedPage() {
                     <Checkbox
                       id="organic"
                       checked={formData.organic}
-                      onCheckedChange={(checked) => handleInputChange("organic", checked as boolean)}
+                      onCheckedChange={(checked: boolean) => handleInputChange("organic", checked)}
                       className="dark:bg-gray-700 dark:text-gray-100"
                     />
                     <Label htmlFor="organic" className="text-gray-700 dark:text-gray-300">
@@ -380,7 +401,7 @@ export default function AddSeedPage() {
                     <Checkbox
                       id="traditional"
                       checked={formData.traditional}
-                      onCheckedChange={(checked) => handleInputChange("traditional", checked as boolean)}
+                      onCheckedChange={(checked: boolean) => handleInputChange("traditional", checked)}
                       className="dark:bg-gray-700 dark:text-gray-100"
                     />
                     <Label htmlFor="traditional" className="text-gray-700 dark:text-gray-300">
@@ -391,7 +412,7 @@ export default function AddSeedPage() {
                     <Checkbox
                       id="nonGmo"
                       checked={formData.nonGmo}
-                      onCheckedChange={(checked) => handleInputChange("nonGmo", checked as boolean)}
+                      onCheckedChange={(checked: boolean) => handleInputChange("nonGmo", checked)}
                       className="dark:bg-gray-700 dark:text-gray-100"
                     />
                     <Label htmlFor="nonGmo" className="text-gray-700 dark:text-gray-300">
@@ -402,7 +423,7 @@ export default function AddSeedPage() {
                     <Checkbox
                       id="pesticideFree"
                       checked={formData.pesticideFree}
-                      onCheckedChange={(checked) => handleInputChange("pesticideFree", checked as boolean)}
+                      onCheckedChange={(checked: boolean) => handleInputChange("pesticideFree", checked)}
                       className="dark:bg-gray-700 dark:text-gray-100"
                     />
                     <Label htmlFor="pesticideFree" className="text-gray-700 dark:text-gray-300">
@@ -441,7 +462,7 @@ export default function AddSeedPage() {
                     <Label htmlFor="district" className="text-gray-700 dark:text-gray-300">
                       {t.district}
                     </Label>
-                    <Select value={formData.district} onValueChange={(value) => handleInputChange("district", value)}>
+                    <Select value={formData.district} onValueChange={(value: string) => handleInputChange("district", value)}>
                       <SelectTrigger className="bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-gray-100">
                         <SelectValue placeholder={t.selectDistrict} />
                       </SelectTrigger>

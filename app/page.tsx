@@ -6,64 +6,67 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Sprout, Users, Search, MessageCircle, Star, MapPin, Filter, Moon, Sun, Heart } from "lucide-react"
+import { Sprout, Users, Search, MessageCircle, Star, MapPin, Filter, Moon, Sun, Heart, ArrowRight, Leaf, ShieldCheck, Globe } from "lucide-react"
 import { useTheme } from "next-themes"
 import Link from "next/link"
 import { storage, type Seed, type User } from "@/lib/storage"
+import { motion, AnimatePresence } from "framer-motion"
 
 const translations = {
   en: {
-    title: "Uzhavan Organic Seed Vault",
+    title: "Uzhavan",
+    fullTitle: "Uzhavan Organic Seed Vault",
     subtitle: "Connecting Traditional Farmers with Seed Buyers",
-    description: "Direct access to authentic organic seeds from traditional farmers across Tamil Nadu",
+    description: "Your direct bridge to authentic organic seeds from traditional farmers across Tamil Nadu. Preserving heritage, one seed at a time.",
     farmerPortal: "Farmer Portal",
     buyerPortal: "Buyer Portal",
-    farmerDesc: "Sell your organic seeds directly to buyers",
-    buyerDesc: "Find authentic organic seeds from trusted farmers",
-    featuredSeeds: "Available Seeds",
-    searchPlaceholder: "Search seeds...",
+    farmerDesc: "Monetize your traditional seeds and reach a wider audience of organic enthusiasts.",
+    buyerDesc: "Explore a curated collection of authentic organic seeds from trusted local farmers.",
+    featuredSeeds: "Authentic Genetic Bank",
+    searchPlaceholder: "Search for paddy, millets, pulses...",
     filterBy: "Filter by category",
     allCategories: "All Categories",
-    viewDetails: "View Details",
-    contactFarmer: "Contact Farmer",
+    viewDetails: "View Heritage",
+    contactFarmer: "Connect",
     organic: "Organic",
-    traditional: "Traditional",
-    available: "Available",
+    traditional: "Heritage",
+    available: "In Stock",
     perKg: "per kg",
-    noSeeds: "No seeds available yet. Farmers can start adding their seeds!",
-    addToWishlist: "Add to Wishlist",
-    removeFromWishlist: "Remove from Wishlist",
+    noSeeds: "Our library is growing. Check back soon for new organic arrivals!",
+    addToWishlist: "Save",
+    removeFromWishlist: "Saved",
   },
   ta: {
-    title: "உழவன் இயற்கை விதை வங்கி",
+    title: "உழவன்",
+    fullTitle: "உழவன் இயற்கை விதை வங்கி",
     subtitle: "பாரம்பரிய விவசாயிகளை விதை வாங்குபவர்களுடன் இணைக்கிறது",
-    description: "தமிழ்நாடு முழுவதும் உள்ள பாரம்பரிய விவசாயிகளிடமிருந்து உண்மையான இயற்கை விதைகளுக்கு நேரடி அணுகல்",
+    description: "தமிழ்நாடு முழுவதும் உள்ள பாரம்பரிய விவசாயிகளிடமிருந்து உண்மையான இயற்கை விதைகளுக்கு நேரடி அணுகல்.",
     farmerPortal: "விவசாயி போர்ட்டல்",
     buyerPortal: "வாங்குபவர் போர்ட்டல்",
-    farmerDesc: "உங்கள் இயற்கை விதைகளை வாங்குபவர்களுக்கு நேரடியாக விற்கவும்",
-    buyerDesc: "நம்பகமான விவசாயிகளிடமிருந்து உண்மையான இயற்கை விதைகளைக் கண்டறியவும்",
-    featuredSeeds: "கிடைக்கும் விதைகள்",
-    searchPlaceholder: "விதைகளைத் தேடுங்கள்...",
+    farmerDesc: "உங்கள் பாரம்பரிய விதைகளை விற்பனை செய்து இயற்கை ஆர்வலர்களை சென்றடையுங்கள்.",
+    buyerDesc: "நம்பகமான உள்ளூர் விவசாயிகளிடமிருந்து உண்மையான இயற்கை விதைகளைத் தேடுங்கள்.",
+    featuredSeeds: "உண்மையான விதை வங்கி",
+    searchPlaceholder: "நெல், சிறுதானியம், பருப்பு வகைகளைத் தேடுங்கள்...",
     filterBy: "வகையின் அடிப்படையில் வடிகட்டவும்",
     allCategories: "அனைத்து வகைகளும்",
-    viewDetails: "விவரங்களைப் பார்க்கவும்",
-    contactFarmer: "விவசாயியைத் தொடர்பு கொள்ளவும்",
+    viewDetails: "விவரங்களைப் பார்க்க",
+    contactFarmer: "தொடர்பு",
     organic: "இயற்கை",
     traditional: "பாரம்பரிய",
-    available: "கிடைக்கிறது",
+    available: "இருப்பில் உள்ளது",
     perKg: "கிலோ ஒன்றுக்கு",
-    noSeeds: "இன்னும் விதைகள் கிடைக்கவில்லை. விவசாயிகள் தங்கள் விதைகளைச் சேர்க்கத் தொடங்கலாம்!",
-    addToWishlist: "விருப்பப்பட்டியலில் சேர்க்கவும்",
-    removeFromWishlist: "விருப்பப்பட்டியலிலிருந்து அகற்றவும்",
+    noSeeds: "புதிய விதைகள் விரைவில் சேர்க்கப்படும். காத்திருக்கவும்!",
+    addToWishlist: "சேமி",
+    removeFromWishlist: "சேமிக்கப்பட்டது",
   },
 }
 
 const seedCategories = [
-  { en: "Paddy", ta: "நெல்" },
-  { en: "Millet", ta: "சிறுதானியம்" },
-  { en: "Pulses", ta: "பருப்பு வகைகள்" },
-  { en: "Vegetables", ta: "காய்கறிகள்" },
-  { en: "Spices", ta: "மசாலா பொருட்கள்" },
+  { en: "Paddy", ta: "நெல்", icon: <Leaf className="h-4 w-4" /> },
+  { en: "Millet", ta: "சிறுதானியம்", icon: <Globe className="h-4 w-4" /> },
+  { en: "Pulses", ta: "பருப்பு வகைகள்", icon: <ShieldCheck className="h-4 w-4" /> },
+  { en: "Vegetables", ta: "காய்கறிகள்", icon: <Sprout className="h-4 w-4" /> },
+  { en: "Spices", ta: "மசாலா பொருட்கள்", icon: <ArrowRight className="h-4 w-4" /> },
 ]
 
 export default function HomePage() {
@@ -74,11 +77,13 @@ export default function HomePage() {
   const [currentUser, setCurrentUser] = useState<User | null>(null)
   const [wishlist, setWishlist] = useState<string[]>([])
   const { theme, setTheme } = useTheme()
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => setMounted(true), [])
 
   const t = translations[language]
 
   useEffect(() => {
-    // Load seeds and user data
     const loadedSeeds = storage.getSeeds()
     const user = storage.getCurrentUser()
     setSeeds(loadedSeeds)
@@ -115,41 +120,47 @@ export default function HomePage() {
     }
   }
 
-  const handleSeedView = (seedId: string) => {
-    // Increment view count
-    const updatedSeed = storage.updateSeed(seedId, { views: seeds.find((s) => s.id === seedId)?.views || 0 + 1 })
-    if (updatedSeed) {
-      setSeeds((prev) => prev.map((seed) => (seed.id === seedId ? updatedSeed : seed)))
-    }
-  }
+  if (!mounted) return null
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-green-50 to-white dark:from-gray-900 dark:to-gray-800">
+    <div className="min-h-screen bg-background relative overflow-hidden">
+      {/* Dynamic Background Elements */}
+      <div className="absolute top-0 left-0 w-full h-[500px] bg-gradient-to-br from-primary/10 via-background to-background -z-10" />
+      <div className="absolute -top-24 -right-24 w-96 h-96 bg-primary/5 rounded-full blur-3xl -z-10" />
+
       {/* Header */}
-      <header className="bg-white dark:bg-gray-900 shadow-sm border-b dark:border-gray-700">
+      <header className="sticky top-0 z-50 glass">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-2">
-              <Sprout className="h-8 w-8 text-green-600" />
-              <h1 className="text-2xl font-bold text-green-800 dark:text-green-400">{t.title}</h1>
-            </div>
-            <div className="flex items-center space-x-4">
-              <Button variant="outline" size="sm" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
-                {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            <motion.div
+              initial={{ x: -20, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              className="flex items-center space-x-3"
+            >
+              <div className="bg-primary p-2 rounded-xl">
+                <Leaf className="h-6 w-6 text-white" />
+              </div>
+              <h1 className="text-2xl font-black tracking-tighter text-glow text-primary">
+                {t.title.toUpperCase()}
+              </h1>
+            </motion.div>
+
+            <div className="flex items-center space-x-3">
+              <Button variant="ghost" size="icon" className="rounded-full" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
+                {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
               </Button>
-              <Button variant="outline" size="sm" onClick={() => setLanguage(language === "en" ? "ta" : "en")}>
+              <Button variant="outline" size="sm" className="rounded-full hidden md:flex font-semibold text-xs" onClick={() => setLanguage(language === "en" ? "ta" : "en")}>
                 {language === "en" ? "தமிழ்" : "English"}
               </Button>
               {currentUser ? (
                 <div className="flex items-center space-x-2">
-                  <span className="text-sm">Welcome, {currentUser.name}</span>
                   <Link href={currentUser.userType === "farmer" ? "/farmer/dashboard" : "/buyer/dashboard"}>
-                    <Button variant="outline">Dashboard</Button>
+                    <Button className="rounded-full font-bold shadow-lg shadow-primary/20">DASHBOARD</Button>
                   </Link>
                 </div>
               ) : (
                 <Link href="/auth/login">
-                  <Button variant="outline">Login</Button>
+                  <Button className="rounded-full font-bold shadow-lg shadow-primary/20">LOGIN</Button>
                 </Link>
               )}
             </div>
@@ -158,192 +169,262 @@ export default function HomePage() {
       </header>
 
       {/* Hero Section */}
-      <section className="py-16 px-4">
-        <div className="container mx-auto text-center">
-          <h2 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">{t.subtitle}</h2>
-          <p className="text-xl text-gray-600 dark:text-gray-300 mb-8 max-w-2xl mx-auto">{t.description}</p>
+      <section className="relative pt-20 pb-32 px-4">
+        <div className="container mx-auto text-center relative z-10">
+          <motion.div
+            initial={{ y: 20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ delay: 0.2 }}
+          >
+            <Badge variant="secondary" className="mb-6 rounded-full px-6 py-1 text-primary border-primary/20 uppercase tracking-widest text-[10px] font-black">
+              Connecting Heritage with Future
+            </Badge>
+            <h2 className="text-5xl md:text-7xl font-black text-foreground mb-6 leading-tight">
+              {t.subtitle}
+            </h2>
+            <p className="text-lg md:text-xl text-muted-foreground mb-12 max-w-3xl mx-auto leading-relaxed">
+              {t.description}
+            </p>
+          </motion.div>
 
-          <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-            <Card className="hover:shadow-lg transition-shadow cursor-pointer dark:bg-gray-800 dark:border-gray-700">
+          <motion.div
+            initial={{ y: 20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ delay: 0.4 }}
+            className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto"
+          >
+            <Card className="group relative overflow-hidden glass-card hover:border-primary/50 transition-all duration-500 cursor-pointer">
               <Link href="/farmer/dashboard">
-                <CardHeader className="text-center">
-                  <div className="mx-auto w-16 h-16 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center mb-4">
-                    <Sprout className="h-8 w-8 text-green-600 dark:text-green-400" />
+                <CardHeader className="text-center p-10">
+                  <div className="mx-auto w-20 h-20 bg-primary/20 rounded-3xl flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-primary transition-all duration-500">
+                    <Sprout className="h-10 w-10 text-primary group-hover:text-white transition-colors" />
                   </div>
-                  <CardTitle className="text-green-800 dark:text-green-400">{t.farmerPortal}</CardTitle>
-                  <CardDescription className="dark:text-gray-300">{t.farmerDesc}</CardDescription>
+                  <CardTitle className="text-3xl font-black text-primary mb-2 tracking-tighter uppercase">{t.farmerPortal}</CardTitle>
+                  <CardDescription className="text-base text-muted-foreground">{t.farmerDesc}</CardDescription>
                 </CardHeader>
               </Link>
             </Card>
 
-            <Card className="hover:shadow-lg transition-shadow cursor-pointer dark:bg-gray-800 dark:border-gray-700">
+            <Card className="group relative overflow-hidden glass-card hover:border-primary/50 transition-all duration-500 cursor-pointer">
               <Link href="/buyer/dashboard">
-                <CardHeader className="text-center">
-                  <div className="mx-auto w-16 h-16 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center mb-4">
-                    <Users className="h-8 w-8 text-blue-600 dark:text-blue-400" />
+                <CardHeader className="text-center p-10">
+                  <div className="mx-auto w-20 h-20 bg-primary/20 rounded-3xl flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-primary transition-all duration-500">
+                    <Users className="h-10 w-10 text-primary group-hover:text-white transition-colors" />
                   </div>
-                  <CardTitle className="text-blue-800 dark:text-blue-400">{t.buyerPortal}</CardTitle>
-                  <CardDescription className="dark:text-gray-300">{t.buyerDesc}</CardDescription>
+                  <CardTitle className="text-3xl font-black text-primary mb-2 tracking-tighter uppercase">{t.buyerPortal}</CardTitle>
+                  <CardDescription className="text-base text-muted-foreground">{t.buyerDesc}</CardDescription>
                 </CardHeader>
               </Link>
             </Card>
-          </div>
+          </motion.div>
         </div>
       </section>
 
-      {/* Search and Filter Section */}
-      <section className="py-8 px-4 bg-white dark:bg-gray-900">
+      {/* Product Discovery Section */}
+      <section className="py-24 px-4 bg-muted/30">
         <div className="container mx-auto">
-          <h3 className="text-2xl font-bold text-center mb-8 dark:text-white">{t.featuredSeeds}</h3>
+          <div className="flex flex-col items-center mb-16">
+            <h3 className="text-3xl md:text-5xl font-black text-foreground mb-8 tracking-tighter uppercase italic">{t.featuredSeeds}</h3>
 
-          <div className="flex flex-col md:flex-row gap-4 mb-8 max-w-2xl mx-auto">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-              <Input
-                placeholder={t.searchPlaceholder}
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 dark:bg-gray-800 dark:border-gray-600"
-              />
+            <div className="flex flex-col md:flex-row gap-4 w-full max-w-3xl bg-background p-3 rounded-2xl shadow-2xl shadow-primary/5 border border-primary/10">
+              <div className="relative flex-1 group">
+                <Search className="absolute left-4 top-4 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                <Input
+                  placeholder={t.searchPlaceholder}
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-12 h-12 border-none focus-visible:ring-0 text-lg rounded-xl"
+                />
+              </div>
+              <div className="h-12 w-px bg-border hidden md:block" />
+              <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                <SelectTrigger className="w-full md:w-56 h-12 border-none focus:ring-0 text-md font-bold text-primary">
+                  <Filter className="h-4 w-4 mr-2" />
+                  <SelectValue placeholder={t.filterBy} />
+                </SelectTrigger>
+                <SelectContent className="rounded-2xl shadow-2xl border-primary/10">
+                  <SelectItem value="all" className="font-bold">{t.allCategories}</SelectItem>
+                  {seedCategories.map((cat, idx) => (
+                    <SelectItem key={idx} value={cat[language]} className="py-3">
+                      <div className="flex items-center space-x-2">
+                        {cat.icon}
+                        <span>{cat[language]}</span>
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
-            <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-              <SelectTrigger className="w-full md:w-48 dark:bg-gray-800 dark:border-gray-600">
-                <Filter className="h-4 w-4 mr-2" />
-                <SelectValue placeholder={t.filterBy} />
-              </SelectTrigger>
-              <SelectContent className="dark:bg-gray-800 dark:border-gray-600">
-                <SelectItem value="all">{t.allCategories}</SelectItem>
-                {seedCategories.map((category, index) => (
-                  <SelectItem key={index} value={category[language]}>
-                    {category[language]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
           </div>
 
-          {/* Seeds Grid */}
-          {filteredSeeds.length === 0 ? (
-            <div className="text-center py-12">
-              <Sprout className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-              <p className="text-gray-600 dark:text-gray-400 text-lg">{t.noSeeds}</p>
-              {!currentUser && (
-                <div className="mt-4">
-                  <Link href="/auth/register">
-                    <Button>Get Started</Button>
+          <AnimatePresence mode="popLayout">
+            {filteredSeeds.length === 0 ? (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="text-center py-20 bg-background/50 rounded-3xl border border-dashed border-primary/20"
+              >
+                <motion.div
+                  animate={{ rotate: [0, 10, -10, 0] }}
+                  transition={{ repeat: Infinity, duration: 4 }}
+                >
+                  <Leaf className="h-20 w-20 text-muted-foreground/30 mx-auto mb-6" />
+                </motion.div>
+                <p className="text-muted-foreground text-xl font-medium max-w-md mx-auto">{t.noSeeds}</p>
+                {!currentUser && (
+                  <Link href="/auth/register" className="inline-block mt-8">
+                    <Button size="lg" className="rounded-full px-12 font-black tracking-widest h-14 shadow-xl shadow-primary/20">BECOME A MEMBER</Button>
                   </Link>
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredSeeds.map((seed) => (
-                <Card key={seed.id} className="hover:shadow-lg transition-shadow dark:bg-gray-800 dark:border-gray-700">
-                  <div className="aspect-video bg-gray-100 dark:bg-gray-700 rounded-t-lg overflow-hidden relative">
-                    {seed.image ? (
-                      <img
-                        src={seed.image || "/placeholder.svg"}
-                        alt={seed.name[language]}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <Sprout className="h-12 w-12 text-gray-400" />
-                      </div>
-                    )}
-                    {currentUser && currentUser.userType === "buyer" && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="absolute top-2 right-2 bg-white/80 hover:bg-white dark:bg-gray-800/80 dark:hover:bg-gray-800"
-                        onClick={() => handleWishlistToggle(seed.id)}
-                      >
-                        {wishlist.includes(seed.id) ? (
-                          <Heart className="h-4 w-4 fill-red-500 text-red-500" />
+                )}
+              </motion.div>
+            ) : (
+              <motion.div
+                layout
+                className="grid md:grid-cols-2 lg:grid-cols-3 gap-8"
+              >
+                {filteredSeeds.map((seed) => (
+                  <motion.div
+                    key={seed.id}
+                    layout
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                  >
+                    <Card className="group h-full flex flex-col glass-card border-none overflow-hidden hover:translate-y-[-8px] transition-all duration-500 shadow-2xl hover:shadow-primary/10">
+                      <div className="aspect-[4/3] relative bg-muted/50 overflow-hidden bg-premium-gradient">
+                        {seed.image ? (
+                          <img
+                            src={seed.image}
+                            alt={seed.name[language]}
+                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                          />
                         ) : (
-                          <Heart className="h-4 w-4" />
+                          <div className="w-full h-full flex items-center justify-center">
+                            <Leaf className="h-16 w-16 text-primary/10" />
+                          </div>
                         )}
-                      </Button>
-                    )}
-                  </div>
-                  <CardHeader>
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <CardTitle className="text-lg dark:text-white">{seed.name[language]}</CardTitle>
-                        <p className="text-sm text-gray-600 dark:text-gray-400 flex items-center mt-1">
-                          <MapPin className="h-4 w-4 mr-1" />
-                          {seed.location[language]}
-                        </p>
-                      </div>
-                      {seed.rating > 0 && (
-                        <div className="flex items-center">
-                          <Star className="h-4 w-4 text-yellow-400 fill-current" />
-                          <span className="text-sm ml-1 dark:text-gray-300">{seed.rating}</span>
+                        <div className="absolute top-4 left-4 flex flex-col gap-2">
+                          {seed.organic && (
+                            <Badge className="bg-emerald-500/90 text-white backdrop-blur-md border-none px-3 py-1 text-[10px] font-black uppercase tracking-tight">
+                              {t.organic}
+                            </Badge>
+                          )}
+                          {seed.traditional && (
+                            <Badge className="bg-amber-500/90 text-white backdrop-blur-md border-none px-3 py-1 text-[10px] font-black uppercase tracking-tight">
+                              {t.traditional}
+                            </Badge>
+                          )}
                         </div>
-                      )}
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-3">
-                      <div className="flex justify-between items-center">
-                        <span className="font-semibold text-lg dark:text-white">
-                          ₹{seed.price} {t.perKg}
-                        </span>
-                        <span className="text-sm text-gray-600 dark:text-gray-400">
-                          {seed.quantity} {t.available}
-                        </span>
-                      </div>
-
-                      <div className="flex flex-wrap gap-2">
-                        <Badge variant="secondary" className="dark:bg-gray-700 dark:text-gray-300">
-                          {seed.category[language]}
-                        </Badge>
-                        {seed.organic && (
-                          <Badge variant="outline" className="text-green-600 dark:text-green-400 dark:border-green-400">
-                            {t.organic}
-                          </Badge>
-                        )}
-                        {seed.traditional && (
-                          <Badge variant="outline" className="text-blue-600 dark:text-blue-400 dark:border-blue-400">
-                            {t.traditional}
-                          </Badge>
+                        {currentUser?.userType === "buyer" && (
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="absolute top-4 right-4 bg-white/20 hover:bg-white/40 backdrop-blur-xl rounded-full transition-all"
+                            onClick={() => handleWishlistToggle(seed.id)}
+                          >
+                            <Heart className={`h-5 w-5 ${wishlist.includes(seed.id) ? "fill-primary text-primary" : "text-white"}`} />
+                          </Button>
                         )}
                       </div>
 
-                      <p className="text-sm text-gray-600 dark:text-gray-400">
-                        {language === "en" ? "Farmer:" : "விவசாயி:"} {seed.farmer[language]}
-                      </p>
+                      <CardHeader className="pb-2">
+                        <div className="flex justify-between items-start mb-2">
+                          <CardTitle className="text-2xl font-black text-foreground group-hover:text-primary transition-colors leading-tight">
+                            {seed.name[language]}
+                          </CardTitle>
+                          {seed.rating > 0 && (
+                            <div className="flex items-center bg-accent/10 px-2 py-1 rounded-lg">
+                              <Star className="h-4 w-4 text-accent fill-accent mr-1" />
+                              <span className="text-xs font-black text-accent">{seed.rating}</span>
+                            </div>
+                          )}
+                        </div>
+                        <p className="text-xs font-bold text-muted-foreground flex items-center tracking-wide">
+                          <MapPin className="h-3 w-3 mr-1 text-primary" />
+                          {seed.location[language].toUpperCase()}
+                        </p>
+                      </CardHeader>
 
-                      <div className="flex gap-2 pt-2">
-                        <Button size="sm" className="flex-1" onClick={() => handleSeedView(seed.id)}>
-                          {t.viewDetails}
-                        </Button>
-                        <Button size="sm" variant="outline" className="flex items-center bg-transparent">
-                          <MessageCircle className="h-4 w-4 mr-1" />
-                          {t.contactFarmer}
-                        </Button>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          )}
+                      <CardContent className="flex-1 flex flex-col">
+                        <div className="mt-auto space-y-6">
+                          <div className="flex justify-between items-end border-b border-white/10 pb-4">
+                            <div>
+                              <p className="text-[10px] font-black text-muted-foreground uppercase mb-1">Price per unit</p>
+                              <span className="text-3xl font-black text-primary tracking-tighter italic">
+                                ₹{seed.price}
+                              </span>
+                              <span className="text-xs font-bold text-muted-foreground ml-1">{t.perKg}</span>
+                            </div>
+                            <div className="text-right">
+                              <p className="text-[10px] font-black text-muted-foreground uppercase mb-1">Availability</p>
+                              <span className="text-sm font-black text-foreground">{seed.quantity} {t.available}</span>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center space-x-3 bg-primary/5 p-3 rounded-xl border border-primary/10">
+                            <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center font-black text-primary text-xs italic">
+                              {seed.farmer[language].charAt(0)}
+                            </div>
+                            <div>
+                              <p className="text-[8px] font-black text-muted-foreground uppercase leading-none mb-1">Cultivated by</p>
+                              <p className="text-xs font-bold text-foreground leading-none">{seed.farmer[language]}</p>
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-3 pt-2">
+                            <Button className="rounded-xl font-black tracking-widest h-11 text-[10px] group-hover:shadow-primary/30 group-hover:shadow-lg transition-all uppercase">
+                              {t.viewDetails}
+                            </Button>
+                            <Button variant="outline" className="rounded-xl font-black tracking-widest border-2 h-11 text-[10px] bg-transparent uppercase hover:bg-primary/5">
+                              <MessageCircle className="h-4 w-4 mr-2" />
+                              {t.contactFarmer}
+                            </Button>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                ))}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="bg-green-800 dark:bg-gray-900 text-white py-8 mt-16">
-        <div className="container mx-auto px-4 text-center">
-          <div className="flex items-center justify-center space-x-2 mb-4">
-            <Sprout className="h-6 w-6" />
-            <span className="text-lg font-semibold">{t.title}</span>
-          </div>
-          <p className="text-green-200 dark:text-gray-400">
-            {language === "en"
-              ? "Preserving traditional seeds, connecting communities"
-              : "பாரம்பரிய விதைகளைப் பாதுகாத்தல், சமூகங்களை இணைத்தல்"}
-          </p>
+      <footer className="bg-foreground text-background py-20 relative overflow-hidden">
+        <div className="container mx-auto px-4 text-center relative z-10">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="flex flex-col items-center"
+          >
+            <div className="bg-primary p-4 rounded-3xl mb-8 rotate-12">
+              <Leaf className="h-10 w-10 text-background" />
+            </div>
+            <h2 className="text-4xl font-black mb-4 tracking-tighter uppercase italic">{t.title}</h2>
+            <p className="text-muted-foreground max-w-md mx-auto mb-10 text-lg">
+              {language === "en"
+                ? "Preserving traditional seeds, connecting communities, and honoring the heritage of organic farming."
+                : "பாரம்பரிய விதைகளைப் பாதுகாத்தல், சமூகங்களை இணைத்தல் மற்றும் இயற்கை விவசாயத்தின் பாரம்பரியத்தை கௌரவித்தல்."}
+            </p>
+            <div className="flex flex-wrap justify-center gap-8 border-t border-white/5 pt-10 w-full max-w-2xl">
+              <div className="flex flex-col items-center">
+                <span className="text-3xl font-black text-primary italic">50+</span>
+                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Heritage Farmers</span>
+              </div>
+              <div className="flex flex-col items-center">
+                <span className="text-3xl font-black text-primary italic">200+</span>
+                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Traditional Varieties</span>
+              </div>
+              <div className="flex flex-col items-center">
+                <span className="text-3xl font-black text-primary italic">10K+</span>
+                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Seed Inquiries</span>
+              </div>
+            </div>
+          </motion.div>
         </div>
       </footer>
     </div>

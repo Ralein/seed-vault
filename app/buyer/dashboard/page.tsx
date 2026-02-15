@@ -1,71 +1,92 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Sprout, Search, Heart, ShoppingCart, MessageCircle, Star, MapPin, Filter, Eye } from "lucide-react"
+import {
+  Sprout,
+  Search,
+  Heart,
+  ShoppingCart,
+  MessageCircle,
+  Star,
+  MapPin,
+  Filter,
+  Eye,
+  Leaf,
+  ArrowRight,
+  Package,
+  History,
+  User as UserIcon,
+  Sun,
+  Moon
+} from "lucide-react"
 import Link from "next/link"
+import { storage, type Seed, type User, type Order, type Wishlist } from "@/lib/storage"
+import { motion, AnimatePresence } from "framer-motion"
+import { useRouter } from "next/navigation"
+import { useTheme } from "next-themes"
 
 const translations = {
   en: {
-    dashboard: "Buyer Dashboard",
+    dashboard: "Buyer Vault",
     welcome: "Welcome back",
-    browse: "Browse Seeds",
-    wishlist: "Wishlist",
-    orders: "My Orders",
-    messages: "Messages",
-    profile: "Profile",
-    searchSeeds: "Search Seeds",
+    browse: "Browse Marketplace",
+    wishlist: "My Collection",
+    orders: "Order History",
+    messages: "Farmer Talks",
+    profile: "Identity",
+    searchSeeds: "Search Heritage Seeds",
     filterBy: "Filter by category",
-    allCategories: "All Categories",
-    availableSeeds: "Available Seeds",
-    addToWishlist: "Add to Wishlist",
-    contactFarmer: "Contact Farmer",
-    viewDetails: "View Details",
-    addToCart: "Add to Cart",
+    allCategories: "All Heritage Groups",
+    availableSeeds: "Available Heritage Seeds",
+    addToWishlist: "Save to Collection",
+    contactFarmer: "Consult Farmer",
+    viewDetails: "Examine Seed",
+    addToCart: "Secure Seed",
     organic: "Organic",
     traditional: "Traditional",
-    perKg: "per kg",
-    available: "Available",
-    farmer: "Farmer",
-    location: "Location",
-    rating: "Rating",
-    recentlyViewed: "Recently Viewed",
-    savedSeeds: "Saved Seeds",
-    orderHistory: "Order History",
-    activeChats: "Active Chats",
+    perKg: "/ kg",
+    available: "In Stock",
+    farmer: "Curator",
+    location: "Provenance",
+    rating: "Heritage Score",
+    recentlyViewed: "Recently Studied",
+    savedSeeds: "Your Saved Collection",
+    orderHistory: "Acquisition History",
+    activeChats: "Active Consultations",
   },
   ta: {
-    dashboard: "வாங்குபவர் டாஷ்போர்டு",
+    dashboard: "வாங்குபவர் பெட்டகம்",
     welcome: "மீண்டும் வரவேற்கிறோம்",
-    browse: "விதைகளைப் பார்க்கவும்",
-    wishlist: "விருப்பப்பட்டியல்",
-    orders: "என் ஆர்டர்கள்",
-    messages: "செய்திகள்",
+    browse: "சந்தையைப் பார்க்கவும்",
+    wishlist: "என் சேகரிப்பு",
+    orders: "ஆர்டர் வரலாறு",
+    messages: "விவசாயி பேச்சுக்கள்",
     profile: "சுயவிவரம்",
-    searchSeeds: "விதைகளைத் தேடுங்கள்",
+    searchSeeds: "பாரம்பரிய விதைகளைத் தேடுங்கள்",
     filterBy: "வகையின் அடிப்படையில் வடிகட்டவும்",
-    allCategories: "அனைத்து வகைகளும்",
+    allCategories: "அனைத்து குழுக்களும்",
     availableSeeds: "கிடைக்கும் விதைகள்",
-    addToWishlist: "விருப்பப்பட்டியலில் சேர்க்கவும்",
-    contactFarmer: "விவசாயியைத் தொடர்பு கொள்ளவும்",
-    viewDetails: "விவரங்களைப் பார்க்கவும்",
-    addToCart: "கார்ட்டில் சேர்க்கவும்",
+    addToWishlist: "சேகரிப்பில் சேமிக்கவும்",
+    contactFarmer: "விவசாயியை அணுகவும்",
+    viewDetails: "விதையை ஆராயுங்கள்",
+    addToCart: "விதையைப் பாதுகாக்கவும்",
     organic: "இயற்கை",
     traditional: "பாரம்பரிய",
-    perKg: "கிலோ ஒன்றுக்கு",
-    available: "கிடைக்கிறது",
-    farmer: "விவசாயி",
-    location: "இடம்",
-    rating: "மதிப்பீடு",
+    perKg: "/ கிலோ",
+    available: "இருப்பில் உள்ளது",
+    farmer: "காப்பாளர்",
+    location: "இருப்பிடம்",
+    rating: "பாரம்பரிய மதிப்பு",
     recentlyViewed: "சமீபத்தில் பார்த்தவை",
-    savedSeeds: "சேமித்த விதைகள்",
-    orderHistory: "ஆர்டர் வரலாறு",
-    activeChats: "செயலில் உள்ள அரட்டைகள்",
+    savedSeeds: "உங்கள் சேமிக்கப்பட்ட சேகரிப்பு",
+    orderHistory: "வாங்கிய வரலாறு",
+    activeChats: "செயலில் உள்ள ஆலோசனைகள்",
   },
 }
 
@@ -77,74 +98,39 @@ const seedCategories = [
   { en: "Spices", ta: "மசாலா பொருட்கள்" },
 ]
 
-const availableSeeds = [
-  {
-    id: 1,
-    name: { en: "Traditional Ponni Rice", ta: "பாரம்பரிய பொன்னி அரிசி" },
-    farmer: { en: "Raman Kumar", ta: "ராமன் குமார்" },
-    location: { en: "Thanjavur", ta: "தஞ்சாவூர்" },
-    price: 120,
-    category: { en: "Paddy", ta: "நெல்" },
-    quantity: "50 kg",
-    rating: 4.8,
-    tags: ["organic", "traditional"],
-    image: "/placeholder.svg?height=200&width=300",
-    phone: "+91 98765 43210",
-  },
-  {
-    id: 2,
-    name: { en: "Finger Millet Seeds", ta: "கேழ்வரகு விதைகள்" },
-    farmer: { en: "Lakshmi Devi", ta: "லட்சுமி தேவி" },
-    location: { en: "Salem", ta: "சேலம்" },
-    price: 80,
-    category: { en: "Millet", ta: "சிறுதானியம்" },
-    quantity: "25 kg",
-    rating: 4.9,
-    tags: ["organic"],
-    image: "/placeholder.svg?height=200&width=300",
-    phone: "+91 87654 32109",
-  },
-  {
-    id: 3,
-    name: { en: "Black Gram Seeds", ta: "உளுந்து விதைகள்" },
-    farmer: { en: "Murugan S", ta: "முருகன் எஸ்" },
-    location: { en: "Coimbatore", ta: "கோயம்புத்தூர்" },
-    price: 150,
-    category: { en: "Pulses", ta: "பருப்பு வகைகள்" },
-    quantity: "30 kg",
-    rating: 4.7,
-    tags: ["traditional"],
-    image: "/placeholder.svg?height=200&width=300",
-    phone: "+91 76543 21098",
-  },
-]
-
-const wishlistSeeds = [
-  {
-    id: 1,
-    name: { en: "Traditional Ponni Rice", ta: "பாரம்பரிய பொன்னி அரிசி" },
-    farmer: { en: "Raman Kumar", ta: "ராமன் குமார்" },
-    price: 120,
-    image: "/placeholder.svg?height=100&width=150",
-  },
-  {
-    id: 2,
-    name: { en: "Finger Millet Seeds", ta: "கேழ்வரகு விதைகள்" },
-    farmer: { en: "Lakshmi Devi", ta: "லட்சுமி தேவி" },
-    price: 80,
-    image: "/placeholder.svg?height=100&width=150",
-  },
-]
-
 export default function BuyerDashboard() {
   const [language, setLanguage] = useState<"en" | "ta">("en")
   const [activeTab, setActiveTab] = useState("browse")
   const [searchTerm, setSearchTerm] = useState("")
   const [selectedCategory, setSelectedCategory] = useState("all")
+  const [currentUser, setCurrentUser] = useState<User | null>(null)
+  const [seeds, setSeeds] = useState<Seed[]>([])
+  const [wishlist, setWishlist] = useState<Wishlist[]>([])
+  const [orders, setOrders] = useState<Order[]>([])
+  const [cartCount, setCartCount] = useState(0)
+  const [mounted, setMounted] = useState(false)
+  const { theme, setTheme } = useTheme()
+  const router = useRouter()
+
+  useEffect(() => setMounted(true), [])
+
+  useEffect(() => {
+    const user = storage.getCurrentUser()
+    if (!user || user.userType !== "buyer") {
+      router.push("/auth/login")
+      return
+    }
+    setCurrentUser(user)
+
+    setSeeds(storage.getSeeds())
+    setWishlist(storage.getWishlist().filter(w => w.buyerId === user.id))
+    setOrders(storage.getOrders().filter(o => o.buyerId === user.id))
+    setCartCount(storage.getCart(user.id).length)
+  }, [router])
 
   const t = translations[language]
 
-  const filteredSeeds = availableSeeds.filter((seed) => {
+  const filteredSeeds = seeds.filter((seed) => {
     const matchesSearch =
       seed.name[language].toLowerCase().includes(searchTerm.toLowerCase()) ||
       seed.farmer[language].toLowerCase().includes(searchTerm.toLowerCase())
@@ -152,281 +138,313 @@ export default function BuyerDashboard() {
     return matchesSearch && matchesCategory
   })
 
+  const getWishlistSeed = (seedId: string) => seeds.find(s => s.id === seedId)
+
+  if (!mounted || !currentUser) return null
+
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-background relative overflow-hidden">
+      {/* Background Decor */}
+      <div className="absolute top-0 left-0 w-[600px] h-[600px] bg-primary/5 rounded-full blur-[120px] -z-10" />
+      <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-accent/5 rounded-full blur-[100px] -z-10" />
+
       {/* Header */}
-      <header className="bg-white shadow-sm border-b">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <Link href="/" className="flex items-center space-x-2">
-                <Sprout className="h-8 w-8 text-green-600" />
-                <span className="text-xl font-bold text-green-800">Uzhavan</span>
-              </Link>
-              <h1 className="text-2xl font-bold text-gray-900">{t.dashboard}</h1>
+      <header className="sticky top-0 z-50 glass border-b border-primary/10">
+        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
+          <Link href="/" className="flex items-center space-x-3">
+            <div className="bg-primary p-2 rounded-xl">
+              <Leaf className="h-6 w-6 text-white" />
             </div>
-            <div className="flex items-center space-x-4">
-              <Button variant="outline" size="sm" onClick={() => setLanguage(language === "en" ? "ta" : "en")}>
-                {language === "en" ? "தமிழ்" : "English"}
-              </Button>
-              <Button variant="outline" size="sm">
+            <span className="text-2xl font-black tracking-tighter text-primary">UZHAVAN</span>
+          </Link>
+
+          <div className="flex items-center space-x-4">
+            <Button variant="ghost" size="icon" className="rounded-full" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
+              {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+            </Button>
+            <Button variant="outline" size="sm" className="rounded-full font-bold text-xs" onClick={() => setLanguage(language === "en" ? "ta" : "en")}>
+              {language === "en" ? "தமிழ்" : "English"}
+            </Button>
+            <Link href="/cart">
+              <Button variant="outline" size="sm" className="rounded-full font-bold bg-primary/5 border-primary/20">
                 <ShoppingCart className="h-4 w-4 mr-2" />
-                Cart (2)
+                Vault ({cartCount})
               </Button>
-            </div>
+            </Link>
           </div>
         </div>
       </header>
 
-      <div className="container mx-auto px-4 py-8">
-        <div className="mb-8">
-          <h2 className="text-3xl font-bold text-gray-900 mb-2">{t.welcome}, Priya!</h2>
-          <p className="text-gray-600">
+      <main className="container mx-auto px-4 py-12">
+        <div className="mb-12">
+          <Badge variant="outline" className="mb-4 rounded-full px-4 py-1 font-bold text-primary border-primary/20 bg-primary/5">
+            {t.dashboard.toUpperCase()}
+          </Badge>
+          <h2 className="text-5xl font-black text-foreground tracking-tighter mb-2">
+            {t.welcome}, <span className="text-primary italic">{currentUser.name.split(' ')[0]}!</span>
+          </h2>
+          <p className="text-lg text-muted-foreground">
             {language === "en"
-              ? "Discover authentic organic seeds from trusted farmers"
-              : "நம்பகமான விவசாயிகளிடமிருந்து உண்மையான இயற்கை விதைகளைக் கண்டறியுங்கள்"}
+              ? "Access the world's most resilient heritage genetic bank."
+              : "உலகின் மிகவும் மீள்திறன் கொண்ட பாரம்பரிய மரபணு வங்கியை அணுகவும்."}
           </p>
         </div>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-5 mb-8">
-            <TabsTrigger value="browse">{t.browse}</TabsTrigger>
-            <TabsTrigger value="wishlist">{t.wishlist}</TabsTrigger>
-            <TabsTrigger value="orders">{t.orders}</TabsTrigger>
-            <TabsTrigger value="messages">{t.messages}</TabsTrigger>
-            <TabsTrigger value="profile">{t.profile}</TabsTrigger>
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-12">
+          <TabsList className="bg-muted/50 p-1.5 rounded-2xl w-full md:w-auto h-auto grid grid-cols-2 md:inline-flex border border-primary/5">
+            <TabsTrigger value="browse" className="rounded-xl px-8 py-3 font-bold data-[state=active]:bg-background data-[state=active]:shadow-lg tracking-tight uppercase text-xs">
+              <Search className="h-4 w-4 mr-2" /> {t.browse}
+            </TabsTrigger>
+            <TabsTrigger value="wishlist" className="rounded-xl px-8 py-3 font-bold data-[state=active]:bg-background data-[state=active]:shadow-lg tracking-tight uppercase text-xs">
+              <Heart className="h-4 w-4 mr-2" /> {t.wishlist}
+            </TabsTrigger>
+            <TabsTrigger value="orders" className="rounded-xl px-8 py-3 font-bold data-[state=active]:bg-background data-[state=active]:shadow-lg tracking-tight uppercase text-xs">
+              <History className="h-4 w-4 mr-2" /> {t.orders}
+            </TabsTrigger>
+            <TabsTrigger value="messages" className="rounded-xl px-8 py-3 font-bold data-[state=active]:bg-background data-[state=active]:shadow-lg tracking-tight uppercase text-xs">
+              <MessageCircle className="h-4 w-4 mr-2" /> {t.messages}
+            </TabsTrigger>
+            <TabsTrigger value="profile" className="rounded-xl px-8 py-3 font-bold data-[state=active]:bg-background data-[state=active]:shadow-lg tracking-tight uppercase text-xs">
+              <UserIcon className="h-4 w-4 mr-2" /> {t.profile}
+            </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="browse" className="space-y-6">
-            {/* Search and Filter */}
-            <Card>
-              <CardContent className="p-6">
-                <div className="flex flex-col md:flex-row gap-4">
-                  <div className="relative flex-1">
-                    <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                    <Input
-                      placeholder={t.searchSeeds}
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      className="pl-10"
-                    />
-                  </div>
-                  <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                    <SelectTrigger className="w-full md:w-48">
-                      <Filter className="h-4 w-4 mr-2" />
-                      <SelectValue placeholder={t.filterBy} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">{t.allCategories}</SelectItem>
-                      {seedCategories.map((category, index) => (
-                        <SelectItem key={index} value={category[language]}>
-                          {category[language]}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+          <TabsContent value="browse" className="space-y-12">
+            <Card className="glass-card border-none rounded-[2rem] p-6">
+              <div className="flex flex-col md:flex-row gap-6">
+                <div className="relative flex-1">
+                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                  <Input
+                    placeholder={t.searchSeeds}
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-12 h-14 bg-background/50 border-none rounded-2xl text-lg font-medium"
+                  />
                 </div>
-              </CardContent>
+                <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                  <SelectTrigger className="w-full md:w-64 h-14 bg-background/50 border-none rounded-2xl font-bold tracking-tight">
+                    <Filter className="h-5 w-5 mr-3 text-primary" />
+                    <SelectValue placeholder={t.filterBy} />
+                  </SelectTrigger>
+                  <SelectContent className="rounded-2xl border-primary/10">
+                    <SelectItem value="all">{t.allCategories}</SelectItem>
+                    {seedCategories.map((category, index) => (
+                      <SelectItem key={index} value={category[language]}>
+                        {category[language]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </Card>
 
-            {/* Available Seeds */}
-            <div>
-              <h3 className="text-2xl font-bold mb-6">{t.availableSeeds}</h3>
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <AnimatePresence mode="popLayout">
+              <motion.div
+                layout
+                className="grid md:grid-cols-2 lg:grid-cols-3 gap-8"
+              >
                 {filteredSeeds.map((seed) => (
-                  <Card key={seed.id} className="hover:shadow-lg transition-shadow">
-                    <div className="aspect-video bg-gray-100 rounded-t-lg overflow-hidden relative">
-                      <img
-                        src={seed.image || "/placeholder.svg"}
-                        alt={seed.name[language]}
-                        className="w-full h-full object-cover"
-                      />
-                      <Button size="sm" variant="outline" className="absolute top-2 right-2 bg-white/80 hover:bg-white">
-                        <Heart className="h-4 w-4" />
-                      </Button>
-                    </div>
-                    <CardHeader>
-                      <div className="flex justify-between items-start">
-                        <div>
-                          <CardTitle className="text-lg">{seed.name[language]}</CardTitle>
-                          <p className="text-sm text-gray-600 flex items-center mt-1">
-                            <MapPin className="h-4 w-4 mr-1" />
-                            {seed.location[language]}
-                          </p>
+                  <motion.div
+                    key={seed.id}
+                    layout
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.9 }}
+                  >
+                    <Card className="glass-card border-none rounded-[2.5rem] overflow-hidden group hover:shadow-2xl hover:shadow-primary/10 transition-all duration-500">
+                      <div className="aspect-[4/3] relative overflow-hidden">
+                        {seed.image ? (
+                          <img
+                            src={seed.image}
+                            alt={seed.name[language]}
+                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-premium-gradient flex items-center justify-center">
+                            <Sprout className="h-16 w-16 text-primary/20" />
+                          </div>
+                        )}
+                        <div className="absolute top-6 right-6">
+                          <Button size="icon" variant="secondary" className="rounded-2xl bg-white/90 dark:bg-black/50 backdrop-blur-md border-none shadow-xl">
+                            <Heart className="h-5 w-5" />
+                          </Button>
                         </div>
-                        <div className="flex items-center">
-                          <Star className="h-4 w-4 text-yellow-400 fill-current" />
-                          <span className="text-sm ml-1">{seed.rating}</span>
-                        </div>
+                        <Badge className="absolute bottom-6 left-6 bg-emerald-500/90 text-white backdrop-blur-md border-none px-4 py-1.5 rounded-full text-[10px] font-black tracking-widest uppercase">
+                          {seed.tags[0] || t.organic}
+                        </Badge>
                       </div>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="space-y-3">
-                        <div className="flex justify-between items-center">
-                          <span className="font-semibold text-lg">
-                            ₹{seed.price} {t.perKg}
-                          </span>
-                          <span className="text-sm text-gray-600">
-                            {seed.quantity} {t.available}
-                          </span>
-                        </div>
 
-                        <div className="flex flex-wrap gap-2">
-                          <Badge variant="secondary">{seed.category[language]}</Badge>
-                          {seed.tags.map((tag) => (
-                            <Badge key={tag} variant="outline" className="text-green-600">
-                              {tag === "organic" ? t.organic : t.traditional}
-                            </Badge>
-                          ))}
+                      <CardHeader className="pb-4">
+                        <div className="flex justify-between items-start mb-2">
+                          <CardTitle className="text-2xl font-black tracking-tighter">{seed.name[language]}</CardTitle>
+                          <div className="flex items-center bg-accent/10 px-2 py-1 rounded-lg">
+                            <Star className="h-3 w-3 text-accent fill-accent mr-1" />
+                            <span className="text-[10px] font-black text-accent">{seed.rating}</span>
+                          </div>
                         </div>
-
-                        <p className="text-sm text-gray-600">
-                          {t.farmer}: {seed.farmer[language]}
+                        <p className="text-sm font-bold text-muted-foreground flex items-center italic">
+                          <MapPin className="h-4 w-4 mr-1 text-primary/60" />
+                          {seed.location[language]}
                         </p>
+                      </CardHeader>
 
-                        <div className="flex gap-2 pt-2">
-                          <Button size="sm" className="flex-1">
-                            <ShoppingCart className="h-4 w-4 mr-1" />
-                            {t.addToCart}
-                          </Button>
-                          <Button size="sm" variant="outline">
-                            <MessageCircle className="h-4 w-4 mr-1" />
-                            {t.contactFarmer}
-                          </Button>
+                      <CardContent>
+                        <div className="space-y-6">
+                          <div className="flex justify-between items-end border-b border-primary/5 pb-4">
+                            <div>
+                              <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-1">Price / KG</p>
+                              <span className="text-3xl font-black text-primary italic tracking-tighter">₹{seed.price}</span>
+                            </div>
+                            <div className="text-right">
+                              <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-1">Stock</p>
+                              <span className="text-sm font-black">{seed.quantity}</span>
+                            </div>
+                          </div>
+
+                          <div className="flex gap-3">
+                            <Button className="flex-1 h-14 rounded-2xl font-black tracking-widest text-xs shadow-lg shadow-primary/20" asChild>
+                              <Link href={`/seed/${seed.id}`}>
+                                <Eye className="h-4 w-4 mr-2" /> {t.viewDetails.toUpperCase()}
+                              </Link>
+                            </Button>
+                            <Button variant="outline" size="icon" className="h-14 w-14 rounded-2xl border-2 border-primary/10 hover:bg-primary/5">
+                              <MessageCircle className="h-5 w-5 text-primary" />
+                            </Button>
+                          </div>
                         </div>
-                      </div>
-                    </CardContent>
-                  </Card>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
                 ))}
-              </div>
-            </div>
+              </motion.div>
+            </AnimatePresence>
           </TabsContent>
 
-          <TabsContent value="wishlist" className="space-y-6">
-            <div>
-              <h3 className="text-2xl font-bold mb-6">{t.savedSeeds}</h3>
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {wishlistSeeds.map((seed) => (
-                  <Card key={seed.id}>
-                    <div className="aspect-video bg-gray-100 rounded-t-lg overflow-hidden">
-                      <img
-                        src={seed.image || "/placeholder.svg"}
-                        alt={seed.name[language]}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                    <CardHeader>
-                      <CardTitle className="text-lg">{seed.name[language]}</CardTitle>
-                      <p className="text-sm text-gray-600">
-                        {t.farmer}: {seed.farmer[language]}
-                      </p>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="flex justify-between items-center mb-4">
-                        <span className="font-semibold text-lg">
-                          ₹{seed.price} {t.perKg}
-                        </span>
+          <TabsContent value="wishlist" className="space-y-12">
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {wishlist.length === 0 ? (
+                <div className="col-span-full py-24 text-center glass-card rounded-[3rem] border-none">
+                  <Heart className="h-20 w-20 text-muted-foreground/20 mx-auto mb-6" />
+                  <h3 className="text-3xl font-black tracking-tighter mb-4 italic">Empty Collection</h3>
+                  <p className="text-muted-foreground mb-8">You haven't preserved any seeds in your personal collection yet.</p>
+                  <Button onClick={() => setActiveTab("browse")} className="rounded-full px-8 h-12">Explore Marketplace</Button>
+                </div>
+              ) : (
+                wishlist.map((item) => {
+                  const seed = getWishlistSeed(item.seedId)
+                  if (!seed) return null
+                  return (
+                    <Card key={item.id} className="glass-card border-none rounded-[2.5rem] p-6">
+                      <div className="flex items-center space-x-6">
+                        <div className="w-24 h-24 rounded-2xl overflow-hidden bg-muted">
+                          <img src={seed.image || "/placeholder.svg"} className="w-full h-full object-cover" />
+                        </div>
+                        <div className="flex-1">
+                          <h4 className="text-xl font-black tracking-tighter leading-tight mb-1">{seed.name[language]}</h4>
+                          <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-3">{seed.farmer[language]}</p>
+                          <div className="flex items-center justify-between">
+                            <span className="text-xl font-black text-primary italic">₹{seed.price}</span>
+                            <Button size="sm" variant="ghost" className="rounded-full text-destructive font-black text-[10px] tracking-widest uppercase px-0 h-auto" onClick={() => storage.removeFromWishlist(currentUser.id, seed.id)}>
+                              Remove
+                            </Button>
+                          </div>
+                        </div>
                       </div>
-                      <div className="flex gap-2">
-                        <Button size="sm" className="flex-1">
-                          <ShoppingCart className="h-4 w-4 mr-1" />
-                          {t.addToCart}
-                        </Button>
-                        <Button size="sm" variant="outline">
-                          <Eye className="h-4 w-4 mr-1" />
-                          {t.viewDetails}
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
+                    </Card>
+                  )
+                })
+              )}
             </div>
           </TabsContent>
 
           <TabsContent value="orders">
-            <Card>
-              <CardHeader>
-                <CardTitle>{t.orderHistory}</CardTitle>
-                <CardDescription>
+            <Card className="glass-card border-none rounded-[3rem] p-12 overflow-hidden relative">
+              <div className="absolute top-0 right-0 p-8 opacity-5">
+                <Package className="h-48 w-48" />
+              </div>
+              <CardHeader className="px-0 pt-0 pb-12">
+                <CardTitle className="text-4xl font-black tracking-tighter italic uppercase text-primary">{t.orderHistory}</CardTitle>
+                <CardDescription className="text-lg font-bold">
                   {language === "en"
-                    ? "Track your seed orders and purchase history"
-                    : "உங்கள் விதை ஆர்டர்கள் மற்றும் வாங்குதல் வரலாற்றைக் கண்காணிக்கவும்"}
+                    ? "Your journey in seed preservation starts here."
+                    : "விதை பாதுகாப்பிற்கான உங்கள் பயணம் இங்கே தொடங்குகிறது."}
                 </CardDescription>
               </CardHeader>
-              <CardContent>
-                <div className="text-center py-8">
-                  <ShoppingCart className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                  <p className="text-gray-600">
-                    {language === "en"
-                      ? "No orders yet. Start shopping for organic seeds!"
-                      : "இன்னும் ஆர்டர்கள் இல்லை. இயற்கை விதைகளுக்கு ஷாப்பிங் செய்யத் தொடங்குங்கள்!"}
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          <TabsContent value="messages">
-            <Card>
-              <CardHeader>
-                <CardTitle>{t.activeChats}</CardTitle>
-                <CardDescription>
-                  {language === "en"
-                    ? "Communicate with farmers about seed inquiries"
-                    : "விதை விசாரணைகள் குறித்து விவசாயிகளுடன் தொடர்பு கொள்ளுங்கள்"}
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="text-center py-8">
-                  <MessageCircle className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                  <p className="text-gray-600">
-                    {language === "en"
-                      ? "No active conversations. Contact farmers to start chatting!"
-                      : "செயலில் உள்ள உரையாடல்கள் இல்லை. அரட்டை தொடங்க விவசாயிகளைத் தொடர்பு கொள்ளுங்கள்!"}
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          <TabsContent value="profile">
-            <Card>
-              <CardHeader>
-                <CardTitle>{t.profile}</CardTitle>
-                <CardDescription>
-                  {language === "en"
-                    ? "Manage your buyer profile information"
-                    : "உங்கள் வாங்குபவர் சுயவிவர தகவலை நிர்வகிக்கவும்"}
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="text-sm font-medium">{language === "en" ? "Name" : "பெயர்"}</label>
-                      <p className="text-lg">Priya Sharma</p>
-                    </div>
-                    <div>
-                      <label className="text-sm font-medium">{language === "en" ? "Location" : "இடம்"}</label>
-                      <p className="text-lg">Chennai, Tamil Nadu</p>
-                    </div>
-                    <div>
-                      <label className="text-sm font-medium">{language === "en" ? "Phone" : "தொலைபேசி"}</label>
-                      <p className="text-lg">+91 98765 43210</p>
-                    </div>
-                    <div>
-                      <label className="text-sm font-medium">{language === "en" ? "Email" : "மின்னஞ்சல்"}</label>
-                      <p className="text-lg">priya@email.com</p>
-                    </div>
+              <CardContent className="px-0">
+                {orders.length === 0 ? (
+                  <div className="text-center py-12">
+                    <History className="h-16 w-16 text-muted-foreground/20 mx-auto mb-6" />
+                    <p className="text-xl font-black italic text-muted-foreground mb-8">
+                      {language === "en"
+                        ? "No heritage acquisitions recorded."
+                        : "பாரம்பரிய கையகப்படுத்துதல்கள் எதுவும் பதிவு செய்யப்படவில்லை."}
+                    </p>
+                    <Button onClick={() => setActiveTab("browse")} size="lg" className="rounded-2xl h-14 px-8 font-black tracking-widest">
+                      SECURE YOUR FIRST SEED <ArrowRight className="h-5 w-5 ml-2" />
+                    </Button>
                   </div>
-                  <Button className="mt-4">{language === "en" ? "Edit Profile" : "சுயவிவரத்தைத் திருத்தவும்"}</Button>
+                ) : (
+                  <div className="space-y-6">
+                    {orders.map(order => (
+                      <div key={order.id} className="bg-background/50 p-8 rounded-[2rem] flex flex-col md:flex-row md:items-center justify-between gap-6 border border-primary/5">
+                        <div>
+                          <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-1">Order Ref</p>
+                          <h4 className="text-2xl font-black tracking-tighter mb-4">{order.id}</h4>
+                          <div className="flex items-center space-x-2">
+                            <Badge variant="secondary" className="rounded-full font-black uppercase text-[10px] tracking-widest">{order.status}</Badge>
+                            <span className="text-xs font-bold text-muted-foreground">{new Date(order.date).toLocaleDateString()}</span>
+                          </div>
+                        </div>
+                        <div className="flex flex-col items-end">
+                          <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-1">Investment</p>
+                          <span className="text-4xl font-black text-primary italic tracking-tighter mb-4">₹{order.totalAmount}</span>
+                          <Button variant="outline" className="rounded-xl font-bold text-xs uppercase tracking-widest">Examine Receipt</Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="profile" className="max-w-4xl mx-auto">
+            <Card className="glass-card border-none rounded-[3rem] p-12">
+              <CardHeader className="px-0 pt-0 pb-12 flex flex-row items-center justify-between">
+                <div>
+                  <CardTitle className="text-4xl font-black tracking-tighter italic uppercase text-primary">{t.profile}</CardTitle>
+                </div>
+                <div className="w-20 h-20 bg-primary/10 rounded-3xl flex items-center justify-center">
+                  <UserIcon className="h-10 w-10 text-primary" />
+                </div>
+              </CardHeader>
+              <CardContent className="px-0">
+                <div className="grid md:grid-cols-2 gap-12">
+                  <div className="bg-background/50 p-8 rounded-[2rem] border border-primary/5">
+                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-2 block">{language === "en" ? "Legal Name" : "பெயர்"}</label>
+                    <p className="text-2xl font-black tracking-tighter italic">{currentUser.name}</p>
+                  </div>
+                  <div className="bg-background/50 p-8 rounded-[2rem] border border-primary/5">
+                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-2 block">{language === "en" ? "Residence" : "இடம்"}</label>
+                    <p className="text-2xl font-black tracking-tighter italic">{currentUser.location}, {currentUser.district}</p>
+                  </div>
+                  <div className="bg-background/50 p-8 rounded-[2rem] border border-primary/5">
+                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-2 block">{language === "en" ? "Encrypted Phone" : "தொலைபேசி"}</label>
+                    <p className="text-2xl font-black tracking-tighter italic">{currentUser.phone}</p>
+                  </div>
+                  <div className="bg-background/50 p-8 rounded-[2rem] border border-primary/5">
+                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-2 block">{language === "en" ? "Verified Email" : "மின்னஞ்சல்"}</label>
+                    <p className="text-2xl font-black tracking-tighter italic">{currentUser.email}</p>
+                  </div>
+                </div>
+                <div className="mt-12 flex justify-end">
+                  <Button className="rounded-2xl h-16 px-12 font-black tracking-widest shadow-xl shadow-primary/20">{language === "en" ? "AUTHORIZE EDITS" : "சுயவிவரத்தைத் ஒருங்கமை"}</Button>
                 </div>
               </CardContent>
             </Card>
           </TabsContent>
         </Tabs>
-      </div>
+      </main>
     </div>
   )
 }
