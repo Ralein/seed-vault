@@ -25,6 +25,9 @@ class ScanResult(BaseModel):
     dosage_guide: str
     spray_interval: str
     safety_notes: str
+    scan_type: str = "health"
+    lot_score: Optional[int] = None
+    harvest_ready_days: Optional[int] = None
 
 # Mock Rule Engine Data
 DISEASES = [
@@ -35,7 +38,8 @@ DISEASES = [
         "chemical": ["Copper-based fungicides", "Streptocycline"],
         "dosage": "2 grams per liter of water",
         "interval": "Check every 7 days",
-        "safety": "Wear gloves and protective mask during chemical application"
+        "safety": "Wear gloves and protective mask during chemical application",
+        "safety_interval_days": 14
     },
     {
         "name": "Rice Blast",
@@ -44,7 +48,8 @@ DISEASES = [
         "chemical": ["Tricyclazole 75% WP", "Edifenphos"],
         "dosage": "1.5 grams per liter",
         "interval": "10-14 days depending on humidity",
-        "safety": "Avoid spraying near water bodies"
+        "safety": "Avoid spraying near water bodies",
+        "safety_interval_days": 21
     },
     {
         "name": "Healthy Leaf",
@@ -53,18 +58,34 @@ DISEASES = [
         "chemical": ["Not required"],
         "dosage": "N/A",
         "interval": "Monitor weekly",
-        "safety": "N/A"
+        "safety": "N/A",
+        "safety_interval_days": 0
     }
 ]
 
 @app.post("/scan", response_model=ScanResult)
-async def scan_plant(image: UploadFile = File(...)):
+async def scan_plant(
+    image: UploadFile = File(...),
+    role: str = Form("farmer")
+):
     # Mock AI Diagnosis Logic
-    # In a real app, we would process the image here
     disease = random.choice(DISEASES)
     confidence = round(random.uniform(0.85, 0.99), 2)
     severity = random.choice(["Low", "Medium", "High"]) if disease["name"] != "Healthy Leaf" else "None"
     
+    # Dual-Side Logic
+    scan_type = "quality" if role == "buyer" else "health"
+    lot_score = None
+    harvest_ready_days = disease.get("safety_interval_days", 0)
+
+    if role == "buyer":
+        # Calculate Lot Quality Score (Mock)
+        # Based on disease prevalence and severity
+        base_score = 100 if disease["name"] == "Healthy Leaf" else 60
+        lot_score = base_score + random.randint(-10, 10)
+        if severity == "High": lot_score -= 30
+        lot_score = max(0, min(100, lot_score))
+
     return ScanResult(
         disease_name=disease["name"],
         confidence=confidence,
@@ -74,7 +95,10 @@ async def scan_plant(image: UploadFile = File(...)):
         chemical_treatment=disease["chemical"],
         dosage_guide=disease["dosage"],
         spray_interval=disease["interval"],
-        safety_notes=disease["safety"]
+        safety_notes=disease["safety"],
+        scan_type=scan_type,
+        lot_score=lot_score,
+        harvest_ready_days=harvest_ready_days
     )
 
 @app.get("/health")

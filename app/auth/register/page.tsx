@@ -184,22 +184,22 @@ export default function RegisterPage() {
 
       <div className="w-full max-w-2xl relative z-10">
         {/* Header */}
-        <div className="text-center mb-8">
-          <Link href="/" className="inline-flex items-center space-x-2 mb-6 group">
-            <div className="bg-primary/20 p-2 rounded-xl group-hover:scale-110 transition-transform">
-              <Sprout className="h-8 w-8 text-primary" />
+        <div className="text-center mb-10">
+          <Link href="/" className="inline-flex items-center space-x-3 mb-8 group">
+            <div className="bg-emerald-500/20 p-3 rounded-2xl group-hover:scale-110 transition-transform border border-emerald-500/20">
+              <Sprout className="h-10 w-10 text-emerald-400" />
             </div>
-            <span className="text-3xl font-black tracking-tighter text-white">UZHAVAN</span>
+            <span className="text-4xl font-black tracking-tighter text-white italic underline decoration-emerald-500/50 decoration-4 underline-offset-8">SEEDVAULT</span>
           </Link>
-          <h1 className="text-4xl font-black text-white mb-2 tracking-tighter italic uppercase">{t.title}</h1>
-          <p className="text-muted-foreground text-lg">{t.subtitle}</p>
+          <h1 className="text-5xl font-black text-white mb-3 tracking-tighter italic uppercase underline decoration-emerald-500/20 decoration-8 underline-offset-[-2px]">{t.title}</h1>
+          <p className="text-gray-500 text-[10px] font-black uppercase tracking-[0.3em] ml-1">{t.subtitle}</p>
 
-          <div className="flex items-center justify-center space-x-2 mt-6">
+          <div className="flex items-center justify-center space-x-2 mt-10">
             <Button
               variant="outline"
               size="sm"
               onClick={() => setLanguage(language === "en" ? "ta" : "en")}
-              className="rounded-full border-white/10 bg-white/5 hover:bg-white/10 text-white"
+              className="rounded-xl border-white/5 bg-white/5 hover:bg-emerald-500/10 hover:text-emerald-400 text-white font-black text-[10px] uppercase tracking-widest h-10 px-6 transition-all"
             >
               {language === "en" ? "தமிழ்" : "English"}
             </Button>
@@ -207,19 +207,19 @@ export default function RegisterPage() {
         </div>
 
         <Card className="glass-card border-none shadow-2xl">
-          <CardHeader>
+          <CardHeader className="pb-0 pt-8 px-8 text-white">
             <Tabs value={userType} onValueChange={(value) => setUserType(value as "farmer" | "buyer")}>
-              <TabsList className="grid w-full grid-cols-2 bg-white/5 p-1 rounded-xl">
+              <TabsList className="grid w-full grid-cols-2 bg-white/5 p-1.5 rounded-2xl border border-white/5 h-14">
                 <TabsTrigger
                   value="farmer"
-                  className="flex items-center space-x-2 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-white transition-all font-bold"
+                  className="flex items-center justify-center space-x-3 rounded-xl data-[state=active]:bg-emerald-600 data-[state=active]:text-black transition-all font-black text-[10px] uppercase tracking-[0.2em]"
                 >
                   <Sprout className="h-4 w-4" />
                   <span>{t.farmer}</span>
                 </TabsTrigger>
                 <TabsTrigger
                   value="buyer"
-                  className="flex items-center space-x-2 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-white transition-all font-bold"
+                  className="flex items-center justify-center space-x-3 rounded-xl data-[state=active]:bg-emerald-600 data-[state=active]:text-black transition-all font-black text-[10px] uppercase tracking-[0.2em]"
                 >
                   <Users className="h-4 w-4" />
                   <span>{t.buyer}</span>
@@ -241,11 +241,11 @@ export default function RegisterPage() {
               </Alert>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-8">
               {/* Common Fields */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <Label htmlFor="name" className="text-sm font-black uppercase tracking-widest text-muted-foreground ml-1">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div className="space-y-3">
+                  <Label htmlFor="name" className="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] ml-1">
                     {t.name}
                   </Label>
                   <Input
@@ -253,13 +253,13 @@ export default function RegisterPage() {
                     placeholder={t.namePlaceholder}
                     value={formData.name}
                     onChange={(e) => handleInputChange("name", e.target.value)}
-                    className="h-12 bg-white/5 border-white/10 text-white rounded-xl focus:ring-primary focus:border-primary placeholder:text-gray-600"
+                    className="h-14 bg-white/5 border-white/10 text-white rounded-2xl focus:ring-emerald-500 focus:border-emerald-500 placeholder:text-gray-600 text-sm font-medium pl-6 transition-all"
                     required
                   />
                 </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="phone" className="text-sm font-black uppercase tracking-widest text-muted-foreground ml-1">
+                <div className="space-y-3">
+                  <Label htmlFor="phone" className="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] ml-1">
                     {t.phone}
                   </Label>
                   <Input
@@ -268,14 +268,14 @@ export default function RegisterPage() {
                     placeholder={t.phonePlaceholder}
                     value={formData.phone}
                     onChange={(e) => handleInputChange("phone", e.target.value)}
-                    className="h-12 bg-white/5 border-white/10 text-white rounded-xl focus:ring-primary focus:border-primary placeholder:text-gray-600"
+                    className="h-14 bg-white/5 border-white/10 text-white rounded-2xl focus:ring-emerald-500 focus:border-emerald-500 placeholder:text-gray-600 text-sm font-medium pl-6 transition-all"
                     required
                   />
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="email" className="text-sm font-black uppercase tracking-widest text-muted-foreground ml-1">
+              <div className="space-y-3">
+                <Label htmlFor="email" className="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] ml-1">
                   {t.email}
                 </Label>
                 <Input
@@ -284,14 +284,14 @@ export default function RegisterPage() {
                   placeholder={t.emailPlaceholder}
                   value={formData.email}
                   onChange={(e) => handleInputChange("email", e.target.value)}
-                  className="h-12 bg-white/5 border-white/10 text-white rounded-xl focus:ring-primary focus:border-primary placeholder:text-gray-600"
+                  className="h-14 bg-white/5 border-white/10 text-white rounded-2xl focus:ring-emerald-500 focus:border-emerald-500 placeholder:text-gray-600 text-sm font-medium pl-6 transition-all"
                   required
                 />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <Label htmlFor="password" className="text-sm font-black uppercase tracking-widest text-muted-foreground ml-1">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div className="space-y-3">
+                  <Label htmlFor="password" className="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] ml-1">
                     {t.password}
                   </Label>
                   <Input
@@ -300,13 +300,13 @@ export default function RegisterPage() {
                     placeholder={t.passwordPlaceholder}
                     value={formData.password}
                     onChange={(e) => handleInputChange("password", e.target.value)}
-                    className="h-12 bg-white/5 border-white/10 text-white rounded-xl focus:ring-primary focus:border-primary placeholder:text-gray-600"
+                    className="h-14 bg-white/5 border-white/10 text-white rounded-2xl focus:ring-emerald-500 focus:border-emerald-500 placeholder:text-gray-600 text-sm font-medium pl-6 transition-all"
                     required
                   />
                 </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="confirmPassword" className="text-sm font-black uppercase tracking-widest text-muted-foreground ml-1">
+                <div className="space-y-3">
+                  <Label htmlFor="confirmPassword" className="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] ml-1">
                     {t.confirmPassword}
                   </Label>
                   <Input
@@ -315,24 +315,24 @@ export default function RegisterPage() {
                     placeholder={t.confirmPasswordPlaceholder}
                     value={formData.confirmPassword}
                     onChange={(e) => handleInputChange("confirmPassword", e.target.value)}
-                    className="h-12 bg-white/5 border-white/10 text-white rounded-xl focus:ring-primary focus:border-primary placeholder:text-gray-600"
+                    className="h-14 bg-white/5 border-white/10 text-white rounded-2xl focus:ring-emerald-500 focus:border-emerald-500 placeholder:text-gray-600 text-sm font-medium pl-6 transition-all"
                     required
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <Label htmlFor="district" className="text-sm font-black uppercase tracking-widest text-muted-foreground ml-1">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div className="space-y-3">
+                  <Label htmlFor="district" className="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] ml-1">
                     {t.district}
                   </Label>
                   <Select value={formData.district} onValueChange={(value) => handleInputChange("district", value)}>
-                    <SelectTrigger className="h-12 bg-white/5 border-white/10 text-white rounded-xl focus:ring-primary focus:border-primary">
+                    <SelectTrigger className="h-14 bg-white/5 border-white/10 text-white rounded-2xl focus:ring-emerald-500 focus:border-emerald-500 transition-all px-6">
                       <SelectValue placeholder={t.selectDistrict} />
                     </SelectTrigger>
-                    <SelectContent className="bg-black border-white/10 text-white">
+                    <SelectContent className="glass-card border-white/10 text-white">
                       {districts.map((district) => (
-                        <SelectItem key={district} value={district}>
+                        <SelectItem key={district} value={district} className="text-[10px] font-black uppercase tracking-widest hover:bg-white/5 transition-colors">
                           {district}
                         </SelectItem>
                       ))}
@@ -340,8 +340,8 @@ export default function RegisterPage() {
                   </Select>
                 </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="location" className="text-sm font-black uppercase tracking-widest text-muted-foreground ml-1">
+                <div className="space-y-3">
+                  <Label htmlFor="location" className="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] ml-1">
                     {t.location}
                   </Label>
                   <Input
@@ -349,7 +349,7 @@ export default function RegisterPage() {
                     placeholder={t.locationPlaceholder}
                     value={formData.location}
                     onChange={(e) => handleInputChange("location", e.target.value)}
-                    className="h-12 bg-white/5 border-white/10 text-white rounded-xl focus:ring-primary focus:border-primary placeholder:text-gray-600"
+                    className="h-14 bg-white/5 border-white/10 text-white rounded-2xl focus:ring-emerald-500 focus:border-emerald-500 placeholder:text-gray-600 text-sm font-medium pl-6 transition-all"
                     required
                   />
                 </div>
@@ -358,9 +358,9 @@ export default function RegisterPage() {
               {/* Farmer-specific fields */}
               {userType === "farmer" && (
                 <>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <Label htmlFor="farmSize" className="text-sm font-black uppercase tracking-widest text-muted-foreground ml-1">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div className="space-y-3">
+                      <Label htmlFor="farmSize" className="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] ml-1">
                         {t.farmSize}
                       </Label>
                       <Input
@@ -369,12 +369,12 @@ export default function RegisterPage() {
                         placeholder={t.farmSizePlaceholder}
                         value={formData.farmSize}
                         onChange={(e) => handleInputChange("farmSize", e.target.value)}
-                        className="h-12 bg-white/5 border-white/10 text-white rounded-xl focus:ring-primary focus:border-primary placeholder:text-gray-600"
+                        className="h-14 bg-white/5 border-white/10 text-white rounded-2xl focus:ring-emerald-500 focus:border-emerald-500 placeholder:text-gray-600 text-sm font-medium pl-6 transition-all"
                       />
                     </div>
 
-                    <div className="space-y-2">
-                      <Label htmlFor="experience" className="text-sm font-black uppercase tracking-widest text-muted-foreground ml-1">
+                    <div className="space-y-3">
+                      <Label htmlFor="experience" className="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] ml-1">
                         {t.experience}
                       </Label>
                       <Input
@@ -383,13 +383,13 @@ export default function RegisterPage() {
                         placeholder={t.experiencePlaceholder}
                         value={formData.experience}
                         onChange={(e) => handleInputChange("experience", e.target.value)}
-                        className="h-12 bg-white/5 border-white/10 text-white rounded-xl focus:ring-primary focus:border-primary placeholder:text-gray-600"
+                        className="h-14 bg-white/5 border-white/10 text-white rounded-2xl focus:ring-emerald-500 focus:border-emerald-500 placeholder:text-gray-600 text-sm font-medium pl-6 transition-all"
                       />
                     </div>
                   </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="specialization" className="text-sm font-black uppercase tracking-widest text-muted-foreground ml-1">
+                  <div className="space-y-3">
+                    <Label htmlFor="specialization" className="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] ml-1">
                       {t.specialization}
                     </Label>
                     <Input
@@ -397,7 +397,7 @@ export default function RegisterPage() {
                       placeholder={t.specializationPlaceholder}
                       value={formData.specialization}
                       onChange={(e) => handleInputChange("specialization", e.target.value)}
-                      className="h-12 bg-white/5 border-white/10 text-white rounded-xl focus:ring-primary focus:border-primary placeholder:text-gray-600"
+                      className="h-14 bg-white/5 border-white/10 text-white rounded-2xl focus:ring-emerald-500 focus:border-emerald-500 placeholder:text-gray-600 text-sm font-medium pl-6 transition-all"
                     />
                   </div>
                 </>
@@ -405,17 +405,17 @@ export default function RegisterPage() {
 
               <Button
                 type="submit"
-                className="w-full h-14 rounded-2xl font-black text-lg tracking-widest shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
+                className="w-full h-16 rounded-[2rem] font-black text-xs tracking-[0.3em] bg-emerald-600 text-black hover:bg-emerald-500 hover:scale-[1.02] active:scale-[0.98] transition-all shadow-2xl shadow-emerald-500/20 mt-4 uppercase italic"
                 disabled={isLoading}
               >
-                {isLoading ? "AUTHENTICATING..." : t.register.toUpperCase()}
+                {isLoading ? "AUTHENTICATING..." : t.register}
               </Button>
             </form>
 
-            <div className="mt-8 text-center">
-              <Link href="/auth/login" className="text-primary font-bold hover:text-primary/80 transition-colors flex items-center justify-center space-x-2">
-                <span>{t.haveAccount}</span>
-                <span className="underline decoration-2 underline-offset-4">{t.login}</span>
+            <div className="mt-10 text-center">
+              <Link href="/auth/login" className="text-emerald-500 font-black text-[10px] uppercase tracking-[0.2em] hover:text-emerald-400 transition-colors flex items-center justify-center space-x-4 group">
+                <span className="text-gray-500">{t.haveAccount}</span>
+                <span className="underline decoration-2 underline-offset-8 group-hover:decoration-emerald-400">{t.login}</span>
               </Link>
             </div>
           </CardContent>

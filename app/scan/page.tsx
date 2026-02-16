@@ -1,16 +1,64 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, Suspense, lazy } from "react"
+import dynamic from "next/dynamic"
 import { PlantUploadCard } from "@/components/ai/PlantUploadCard"
-import { ScanResultCard } from "@/components/ai/ScanResultCard"
-import { TreatmentPanel } from "@/components/ai/TreatmentPanel"
-import { RiskWidget } from "@/components/ai/RiskWidget"
 import { motion, AnimatePresence } from "framer-motion"
-import { addPlantScan } from "@/lib/storage"
+import { addPlantScan, getUserById } from "@/lib/storage"
+import * as storage from "@/lib/storage"
 import { toast } from "sonner"
-import { ShieldCheck, ArrowLeft, Loader2 } from "lucide-react"
+import { ShieldCheck, ArrowLeft, Loader2, Info } from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
+
+const ScanResultCard = dynamic(() => import("@/components/ai/ScanResultCard").then(mod => mod.ScanResultCard), {
+    loading: () => <ScanResultSkeleton />,
+    ssr: false
+})
+
+const TreatmentPanel = dynamic(() => import("@/components/ai/TreatmentPanel").then(mod => mod.TreatmentPanel), {
+    loading: () => <TreatmentSkeleton />,
+    ssr: false
+})
+
+const RiskWidget = dynamic(() => import("@/components/ai/RiskWidget").then(mod => mod.RiskWidget), {
+    ssr: false
+})
+
+function ScanResultSkeleton() {
+    return (
+        <div className="space-y-6 p-6 bg-white/5 rounded-2xl border border-white/5">
+            <div className="flex justify-between items-center">
+                <Skeleton className="h-6 w-32 bg-white/10" />
+                <Skeleton className="h-4 w-16 bg-white/10" />
+            </div>
+            <Skeleton className="h-8 w-48 bg-white/10" />
+            <Skeleton className="h-20 w-full bg-white/10" />
+            <div className="space-y-2">
+                <Skeleton className="h-2 w-full bg-white/10" />
+                <Skeleton className="h-2 w-3/4 bg-white/10" />
+            </div>
+        </div>
+    )
+}
+
+function TreatmentSkeleton() {
+    return (
+        <div className="space-y-6 p-6 bg-white/5 rounded-2xl border border-white/5">
+            <Skeleton className="h-6 w-40 bg-white/10" />
+            <div className="grid grid-cols-2 gap-2">
+                <Skeleton className="h-10 w-full bg-white/10" />
+                <Skeleton className="h-10 w-full bg-white/10" />
+            </div>
+            <div className="space-y-3">
+                {[1, 2, 3].map(i => (
+                    <Skeleton key={i} className="h-12 w-full bg-white/10" />
+                ))}
+            </div>
+        </div>
+    )
+}
 
 export default function ScanPage() {
     const [isScanning, setIsScanning] = useState(false)
@@ -22,31 +70,54 @@ export default function ScanPage() {
         setUserId(storedUserId)
     }, [])
 
+    const fetchWithTimeout = async (url: string, options: any, timeout = 10000) => {
+        const controller = new AbortController()
+        const id = setTimeout(() => controller.abort(), timeout)
+        try {
+            const response = await fetch(url, { ...options, signal: controller.signal })
+            clearTimeout(id)
+            return response
+        } catch (error) {
+            clearTimeout(id)
+            throw error
+        }
+    }
+
     const handleUpload = async (file: File) => {
-        if (!userId) {
-            toast.error("Please sign in to save your scan history.")
-            // Proceeding with scan even if not signed in, but won't persist
+        let role = "farmer";
+        if (userId) {
+            const user = await storage.getUserById(userId);
+            role = user?.userType || "farmer";
         }
 
         setIsScanning(true)
         const formData = new FormData()
         formData.append("image", file)
+        formData.append("role", role)
 
         try {
-            const response = await fetch("http://localhost:8000/scan", {
+            const response = await fetchWithTimeout("http://localhost:8000/scan", {
                 method: "POST",
                 body: formData,
             })
 
-            if (!response.ok) throw new Error("AI Service unavailable")
+            if (!response.ok) {
+                throw new Error(response.status === 404 ? "AI Endpoint not found" : "AI Service unavailable")
+            }
 
             const data = await response.json()
-            setResult(data)
+
+            // Calculate harvest ready date for immediate UI state
+            const harvestReadyAt = data.harvest_ready_days > 0
+                ? new Date(Date.now() + data.harvest_ready_days * 24 * 60 * 60 * 1000).toISOString()
+                : undefined;
+
+            setResult({ ...data, harvestReadyAt })
 
             if (userId) {
                 await addPlantScan({
                     userId,
-                    imageUrl: undefined, // In a real app, upload image to S3 and store URL
+                    imageUrl: undefined,
                     diseaseName: data.disease_name,
                     confidence: data.confidence,
                     severity: data.severity,
@@ -56,14 +127,21 @@ export default function ScanPage() {
                     dosageGuide: data.dosage_guide,
                     sprayInterval: data.spray_interval,
                     safetyNotes: data.safety_notes,
+                    scanType: data.scan_type,
+                    lotScore: data.lot_score,
+                    harvestReadyAt,
                 })
                 toast.success("Diagnosis complete and saved to history.")
             } else {
                 toast.success("Diagnosis complete.")
             }
-        } catch (error) {
+        } catch (error: any) {
             console.error("Scan error:", error)
-            toast.error("Failed to connect to AI service. Ensure backend is running.")
+            if (error.name === "AbortError") {
+                toast.error("Scan timed out. Please try again with a smaller image.")
+            } else {
+                toast.error("Cannot connect to AI service. Ensure backend is running.")
+            }
         } finally {
             setIsScanning(false)
         }
@@ -113,6 +191,7 @@ export default function ScanPage() {
                                             dosage={result.dosage_guide}
                                             interval={result.spray_interval}
                                             safety={result.safety_notes}
+                                            harvestReadyAt={result.harvestReadyAt}
                                         />
                                     )}
                                 </motion.div>

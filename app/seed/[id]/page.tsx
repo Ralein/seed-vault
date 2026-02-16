@@ -24,10 +24,12 @@ import * as storage from "@/lib/storage"
 import type { Seed, User } from "@/lib/types"
 import { motion } from "framer-motion"
 import { useRouter } from "next/navigation"
+import { i18n } from "@/lib/i18n"
 
 export default function SeedDetailPage({ params }: { params: Promise<{ id: string }> }) {
     const resolvedParams = use(params)
     const [seed, setSeed] = useState<Seed | null>(null)
+    const [language, setLanguage] = useState<"en" | "ta">("en")
     const [currentUser, setCurrentUser] = useState<User | null>(null)
     const [isInWishlist, setIsInWishlist] = useState(false)
     const [quantity, setQuantity] = useState(1)
@@ -77,7 +79,7 @@ export default function SeedDetailPage({ params }: { params: Promise<{ id: strin
         }
 
         await storage.addToCart(currentUser.id, seed.id, quantity)
-        alert(`${quantity} kg of ${seed.name.en} added to your vault!`)
+        alert(language === "en" ? `${quantity} kg of ${seed.name.en} added to your vault!` : `${seed.name.ta} உங்கள் பெட்டகத்தில் சேர்க்கப்பட்டது!`)
     }
 
     const handleInquiry = async () => {
@@ -100,64 +102,96 @@ export default function SeedDetailPage({ params }: { params: Promise<{ id: strin
                     ta: `${seed.name.ta} மீது நான் ஆர்வமாக உள்ளேன்`
                 },
             })
-            alert("Inquiry sent successfully to the heritage farmer!")
+            alert(language === "en" ? "Inquiry sent successfully to the heritage farmer!" : "பாரம்பரிய விவசாயிக்கு விசாரணை வெற்றிகரமாக அனுப்பப்பட்டது!")
         } catch (error) {
             console.error("Error sending inquiry:", error)
         }
     }
 
+    const t = i18n[language]
+
     if (!seed) return (
-        <div className="min-h-screen flex items-center justify-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+        <div className="min-h-screen bg-black text-white font-sans antialiased flex flex-col">
+            <header className="sticky top-0 z-50 glass h-20">
+                <div className="container mx-auto px-6 h-full flex items-center justify-between">
+                    <Button variant="ghost" className="rounded-xl text-gray-500 hover:text-white font-black text-[10px] uppercase tracking-widest" onClick={() => router.back()}>
+                        <ArrowLeft className="h-4 w-4 mr-2" /> {t.back}
+                    </Button>
+                    <Link href="/" className="flex items-center space-x-3 group">
+                        <div className="bg-emerald-500/20 p-2 rounded-xl group-hover:scale-110 transition-transform border border-emerald-500/20">
+                            <Leaf className="h-5 w-5 text-emerald-400" />
+                        </div>
+                        <span className="text-2xl font-black tracking-tighter text-white italic uppercase underline decoration-emerald-500/50 decoration-4 underline-offset-8">SEEDVAULT</span>
+                    </Link>
+                    <Button variant="outline" size="sm" onClick={() => setLanguage(language === "en" ? "ta" : "en")} className="rounded-xl border-white/5 bg-white/5 hover:bg-emerald-500/10 hover:text-emerald-400 text-white font-black text-[10px] uppercase tracking-widest h-10 px-6 transition-all">
+                        {language === "en" ? "தமிழ்" : "English"}
+                    </Button>
+                </div>
+            </header>
+            <main className="flex-1 flex items-center justify-center p-6">
+                <div className="text-center space-y-6">
+                    <div className="relative inline-block">
+                        <div className="absolute inset-0 bg-emerald-500/20 rounded-full blur-2xl animate-pulse" />
+                        <Sprout className="h-20 w-20 text-emerald-500 relative animate-bounce" />
+                    </div>
+                    <div>
+                        <h2 className="text-3xl font-black text-white italic uppercase tracking-tighter mb-2">ACCESSING VAULT...</h2>
+                        <p className="text-gray-500 font-black text-[10px] uppercase tracking-[0.3em]">SECURE GENETIC ARCHIVE CONNECTING</p>
+                    </div>
+                </div>
+            </main>
         </div>
     )
-
-    const language = "en" // Defaulting to English for detail page initially
-
     return (
-        <div className="min-h-screen bg-background">
+        <div className="min-h-screen bg-black text-white font-sans antialiased">
             {/* Header */}
-            <header className="sticky top-0 z-50 glass">
-                <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-                    <Button variant="ghost" className="rounded-full" onClick={() => router.back()}>
-                        <ArrowLeft className="h-5 w-5 mr-2" /> Back
+            <header className="sticky top-0 z-50 glass h-20">
+                <div className="container mx-auto px-6 h-full flex items-center justify-between">
+                    <Button variant="ghost" className="rounded-xl text-gray-500 hover:text-white font-black text-[10px] uppercase tracking-widest" onClick={() => router.back()}>
+                        <ArrowLeft className="h-4 w-4 mr-2" /> {t.back}
                     </Button>
-                    <div className="flex items-center space-x-2">
-                        <Leaf className="h-6 w-6 text-primary" />
-                        <span className="font-black text-xl tracking-tighter text-primary">UZHAVAN</span>
+                    <Link href="/" className="flex items-center space-x-3 group">
+                        <div className="bg-emerald-500/20 p-2 rounded-xl group-hover:scale-110 transition-transform border border-emerald-500/20">
+                            <Leaf className="h-5 w-5 text-emerald-400" />
+                        </div>
+                        <span className="text-2xl font-black tracking-tighter text-white italic uppercase underline decoration-emerald-500/50 decoration-4 underline-offset-8">SEEDVAULT</span>
+                    </Link>
+                    <div className="flex gap-4">
+                        <Button variant="outline" size="sm" onClick={() => setLanguage(language === "en" ? "ta" : "en")} className="rounded-xl border-white/5 bg-white/5 hover:bg-emerald-500/10 hover:text-emerald-400 text-white font-black text-[10px] uppercase tracking-widest h-10 px-6 transition-all">
+                            {language === "en" ? "தமிழ்" : "English"}
+                        </Button>
                     </div>
-                    <div className="w-20" /> {/* Spacer */}
                 </div>
             </header>
 
-            <main className="container mx-auto px-4 py-12">
+            <main className="container mx-auto px-6 py-12">
                 <div className="grid lg:grid-cols-2 gap-16">
                     {/* Left: Image Section */}
                     <motion.div
                         initial={{ x: -20, opacity: 0 }}
                         animate={{ x: 0, opacity: 1 }}
-                        className="space-y-6"
+                        className="space-y-8"
                     >
-                        <div className="aspect-square rounded-[3rem] overflow-hidden glass-card relative group">
+                        <div className="aspect-square rounded-[2rem] overflow-hidden glass-card relative group border-white/5">
                             {seed.image ? (
                                 <img src={seed.image} alt={seed.name.en} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
                             ) : (
-                                <div className="w-full h-full flex items-center justify-center bg-premium-gradient">
-                                    <Sprout className="h-32 w-32 text-primary/10" />
+                                <div className="w-full h-full flex items-center justify-center bg-emerald-500/5">
+                                    <Sprout className="h-32 w-32 text-emerald-500/10" />
                                 </div>
                             )}
                             <div className="absolute top-8 left-8 flex flex-col gap-3">
-                                <Badge className="bg-emerald-500/90 text-white backdrop-blur-md border-none px-4 py-2 text-xs font-black uppercase tracking-widest shadow-xl">
+                                <Badge className="bg-emerald-500 text-black border-none px-6 py-2.5 text-[10px] font-black uppercase tracking-[0.2em] shadow-2xl skew-x-[-12deg]">
                                     100% ORGANIC
                                 </Badge>
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-3 gap-4">
+                        <div className="grid grid-cols-3 gap-6">
                             {[1, 2, 3].map((i) => (
-                                <div key={i} className="aspect-square rounded-2xl glass-card overflow-hidden cursor-pointer hover:border-primary/50 transition-colors">
-                                    <div className="w-full h-full bg-muted/50 flex items-center justify-center">
-                                        <Leaf className="h-8 w-8 text-primary/20" />
+                                <div key={i} className="aspect-square rounded-2xl glass-card overflow-hidden cursor-pointer hover:border-emerald-500/50 transition-all border-white/5 group">
+                                    <div className="w-full h-full bg-white/5 flex items-center justify-center group-hover:bg-emerald-500/5 transition-colors">
+                                        <Leaf className="h-8 w-8 text-white/5 group-hover:text-emerald-500/20 transition-colors" />
                                     </div>
                                 </div>
                             ))}
@@ -170,134 +204,133 @@ export default function SeedDetailPage({ params }: { params: Promise<{ id: strin
                         animate={{ x: 0, opacity: 1 }}
                         className="flex flex-col"
                     >
-                        <div className="mb-8">
-                            <div className="flex items-center space-x-2 mb-4">
-                                <Badge variant="outline" className="rounded-full px-4 py-1 font-bold text-primary border-primary/20">
+                        <div className="mb-10">
+                            <div className="flex items-center space-x-4 mb-6">
+                                <Badge variant="outline" className="rounded-xl px-4 py-1.5 font-black text-[10px] text-emerald-400 border-emerald-500/20 uppercase tracking-[0.2em] bg-emerald-500/5">
                                     {seed.category.en.toUpperCase()}
                                 </Badge>
-                                <div className="flex items-center bg-accent/10 px-3 py-1 rounded-full">
-                                    <Star className="h-4 w-4 text-accent fill-accent mr-1" />
-                                    <span className="text-sm font-black text-accent">{seed.rating}</span>
+                                <div className="flex items-center bg-white/5 px-4 py-1.5 rounded-xl border border-white/5">
+                                    <Star className="h-3 w-3 text-amber-500 fill-amber-500 mr-2" />
+                                    <span className="text-[10px] font-black text-white uppercase tracking-widest">{seed.rating}</span>
                                 </div>
                             </div>
-                            <h1 className="text-5xl md:text-6xl font-black text-foreground mb-4 tracking-tighter">
-                                {seed.name.en}
+                            <h1 className="text-6xl md:text-7xl font-black text-white mb-6 tracking-tighter uppercase italic underline decoration-emerald-500/20 decoration-8 underline-offset-[-4px]">
+                                {seed.name[language]}
                             </h1>
-                            <p className="text-xl text-muted-foreground leading-relaxed">
-                                Experience the authentic heritage of Tamil Nadu with these traditionally cultivated {seed.name.en}.
-                                Preserved through generations for their superior genetic quality and nutritional value.
+                            <p className="text-gray-500 text-lg leading-relaxed font-medium">
+                                {seed.description[language] || t.heritage_desc}
                             </p>
                         </div>
 
-                        <div className="glass-card rounded-3xl p-8 mb-8 border-none">
-                            <div className="flex justify-between items-center mb-8 pb-8 border-b border-white/10">
+                        <div className="glass-card rounded-[2rem] p-10 mb-10 border-white/5">
+                            <div className="flex justify-between items-center mb-10 pb-10 border-b border-white/5">
                                 <div>
-                                    <p className="text-xs font-black text-muted-foreground uppercase mb-2 tracking-widest">Premium Price</p>
+                                    <p className="text-[10px] font-black text-gray-500 uppercase mb-3 tracking-[0.2em]">{t.premium_price}</p>
                                     <div className="flex items-baseline">
-                                        <span className="text-5xl font-black text-primary italic tracking-tighter">₹{seed.price}</span>
-                                        <span className="text-lg font-bold text-muted-foreground ml-2">/ per kg</span>
+                                        <span className="text-6xl font-black text-emerald-400 italic tracking-tighter">₹{seed.price}</span>
+                                        <span className="text-sm font-black text-gray-500 ml-3 uppercase tracking-widest">/ PER KG</span>
                                     </div>
                                 </div>
                                 <div className="text-right">
-                                    <p className="text-xs font-black text-muted-foreground uppercase mb-2 tracking-widest">Stock Level</p>
-                                    <span className="text-2xl font-black text-foreground">{seed.quantity} Units Available</span>
+                                    <p className="text-[10px] font-black text-gray-500 uppercase mb-3 tracking-[0.2em]">{t.available_stock}</p>
+                                    <span className="text-3xl font-black text-white italic tracking-tight">{seed.quantity} {t.available_units.toUpperCase()}</span>
                                 </div>
                             </div>
 
-                            <div className="grid grid-cols-2 gap-4 mb-8">
-                                <div className="flex items-center space-x-3 bg-background/50 p-4 rounded-2xl">
-                                    <div className="bg-primary/20 p-2 rounded-lg">
-                                        <MapPin className="h-5 w-5 text-primary" />
+                            <div className="grid grid-cols-2 gap-6 mb-10">
+                                <div className="flex items-center space-x-4 bg-white/5 p-5 rounded-2xl border border-white/5">
+                                    <div className="bg-emerald-500/10 p-2.5 rounded-xl">
+                                        <MapPin className="h-5 w-5 text-emerald-400" />
                                     </div>
                                     <div>
-                                        <p className="text-[10px] font-black text-muted-foreground uppercase">Provenance</p>
-                                        <p className="text-sm font-bold">{seed.location.en}</p>
+                                        <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest">Provenance</p>
+                                        <p className="text-sm font-black text-white italic">{seed.location.en.toUpperCase()}</p>
                                     </div>
                                 </div>
-                                <div className="flex items-center space-x-3 bg-background/50 p-4 rounded-2xl">
-                                    <div className="bg-primary/20 p-2 rounded-lg">
-                                        <Calendar className="h-5 w-5 text-primary" />
+                                <div className="flex items-center space-x-4 bg-white/5 p-5 rounded-2xl border border-white/5">
+                                    <div className="bg-emerald-500/10 p-2.5 rounded-xl">
+                                        <Calendar className="h-5 w-5 text-emerald-400" />
                                     </div>
                                     <div>
-                                        <p className="text-[10px] font-black text-muted-foreground uppercase">Season</p>
-                                        <p className="text-sm font-bold">Kharif / Rabi</p>
+                                        <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest">Season</p>
+                                        <p className="text-sm font-black text-white italic">KHARIF / RABI</p>
                                     </div>
                                 </div>
                             </div>
 
-                            <div className="flex items-center space-x-4">
-                                <div className="flex items-center bg-muted rounded-2xl p-1">
-                                    <Button variant="ghost" size="icon" className="rounded-xl h-12 w-12 text-xl font-bold" onClick={() => setQuantity(Math.max(1, quantity - 1))}>-</Button>
-                                    <span className="w-12 text-center font-black text-xl">{quantity}</span>
-                                    <Button variant="ghost" size="icon" className="rounded-xl h-12 w-12 text-xl font-bold" onClick={() => setQuantity(quantity + 1)}>+</Button>
+                            <div className="flex items-center space-x-6">
+                                <div className="flex items-center bg-white/5 rounded-2xl p-1.5 border border-white/5">
+                                    <Button variant="ghost" size="icon" className="rounded-xl h-12 w-12 text-xl font-black text-gray-500 hover:text-white" onClick={() => setQuantity(Math.max(1, quantity - 1))}>-</Button>
+                                    <span className="w-14 text-center font-black text-2xl italic">{quantity}</span>
+                                    <Button variant="ghost" size="icon" className="rounded-xl h-12 w-12 text-xl font-black text-gray-500 hover:text-white" onClick={() => setQuantity(quantity + 1)}>+</Button>
                                 </div>
-                                <Button size="lg" className="flex-1 h-16 rounded-2xl font-black tracking-widest text-lg shadow-xl shadow-primary/20" onClick={handleAddToCart}>
-                                    <ShoppingCart className="h-6 w-6 mr-3" /> ADD TO VAULT
+                                <Button size="lg" className="flex-1 h-16 rounded-[2rem] font-black tracking-[0.2em] text-xs bg-emerald-600 text-black hover:bg-emerald-500 shadow-2xl shadow-emerald-500/20 uppercase italic" onClick={handleAddToCart}>
+                                    <ShoppingCart className="h-4 w-4 mr-3" /> {t.add_to_vault}
                                 </Button>
                                 <Button
                                     variant="outline"
                                     size="icon"
-                                    className={`h-16 w-16 rounded-2xl border-2 transition-all ${isInWishlist ? "bg-primary/10 border-primary" : "border-primary/10"}`}
+                                    className={`h-16 w-16 rounded-[2rem] border-white/5 transition-all ${isInWishlist ? "bg-emerald-500/10 border-emerald-500/50" : "bg-white/5"}`}
                                     onClick={handleWishlistToggle}
                                 >
-                                    <Heart className={`h-8 w-8 ${isInWishlist ? "fill-primary text-primary" : "text-muted-foreground"}`} />
+                                    <Heart className={`h-6 w-6 ${isInWishlist ? "fill-emerald-400 text-emerald-400" : "text-gray-500"}`} />
                                 </Button>
                             </div>
                         </div>
 
-                        <div className="space-y-4">
-                            <div className="flex items-center space-x-2 text-emerald-600 font-bold italic">
-                                <ShieldCheck className="h-5 w-5" />
-                                <span>Verified Traditional Pedigree</span>
+                        <div className="space-y-5 ml-2">
+                            <div className="flex items-center space-x-3 text-emerald-400 font-black text-[10px] uppercase tracking-[0.2em] italic">
+                                <ShieldCheck className="h-4 w-4" />
+                                <span>{t.verified_pedigree}</span>
                             </div>
-                            <div className="flex items-center space-x-2 text-primary font-bold italic">
-                                <CheckCircle2 className="h-5 w-5" />
-                                <span>Direct Trade with {seed.farmer.en}</span>
+                            <div className="flex items-center space-x-3 text-emerald-400/50 font-black text-[10px] uppercase tracking-[0.2em] italic">
+                                <CheckCircle2 className="h-4 w-4" />
+                                <span>{t.direct_trade} {seed.farmer[language].toUpperCase()}</span>
                             </div>
                         </div>
 
                         <button
                             onClick={handleInquiry}
-                            className="flex items-center justify-center space-x-3 mt-12 bg-accent p-6 rounded-3xl hover:bg-accent/90 transition-all group overflow-hidden relative"
+                            className="flex items-center justify-center space-x-4 mt-12 bg-white/5 p-8 rounded-[2rem] hover:bg-emerald-500/10 transition-all group overflow-hidden relative border border-white/5"
                         >
-                            <div className="absolute inset-0 bg-white/20 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
-                            <MessageCircle className="h-6 w-6 text-accent-foreground" />
-                            <span className="font-black text-accent-foreground tracking-widest uppercase">Consult with Heritage Farmer</span>
+                            <div className="absolute inset-0 bg-emerald-500/5 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
+                            <MessageCircle className="h-5 w-5 text-emerald-400" />
+                            <span className="font-black text-white tracking-[0.3em] uppercase text-xs italic">{t.consult_farmer}</span>
                         </button>
                     </motion.div>
                 </div>
 
-                {/* Technical Details Sidebar/Bottom */}
+                {/* Technical Details Grid */}
                 <div className="mt-24 grid md:grid-cols-3 gap-8">
-                    <div className="glass-card p-8 rounded-[2rem] border-none">
-                        <div className="w-12 h-12 bg-primary/20 rounded-xl flex items-center justify-center mb-6">
-                            <Globe className="h-6 w-6 text-primary" />
+                    <div className="glass-card p-10 rounded-[2.5rem] border-white/5 group hover:border-emerald-500/50 transition-all">
+                        <div className="w-14 h-14 bg-emerald-500/10 rounded-2xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform">
+                            <Globe className="h-6 w-6 text-emerald-400" />
                         </div>
-                        <h4 className="text-xl font-black mb-4 uppercase tracking-tighter italic">Genetic Heritage</h4>
-                        <p className="text-muted-foreground text-sm leading-relaxed">
-                            This variety exhibits high resilience to local droughts and pests, maintaining its unique aromatic profile for centuries.
+                        <h4 className="text-2xl font-black mb-4 uppercase tracking-tighter italic text-white line-clamp-1">{t.genetic_heritage}</h4>
+                        <p className="text-gray-500 text-sm leading-relaxed font-medium">
+                            {t.genetic_desc}
                         </p>
                     </div>
-                    <div className="glass-card p-8 rounded-[2rem] border-none">
-                        <div className="w-12 h-12 bg-primary/20 rounded-xl flex items-center justify-center mb-6">
-                            <ShieldCheck className="h-6 w-6 text-primary" />
+                    <div className="glass-card p-10 rounded-[2.5rem] border-white/5 group hover:border-emerald-500/50 transition-all">
+                        <div className="w-14 h-14 bg-emerald-500/10 rounded-2xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform">
+                            <ShieldCheck className="h-6 w-6 text-emerald-400" />
                         </div>
-                        <h4 className="text-xl font-black mb-4 uppercase tracking-tighter italic">Organic Integrity</h4>
-                        <p className="text-muted-foreground text-sm leading-relaxed">
-                            Cultivated using Panchagavya and Jeevamrutham methods. Zero chemical footprint in soil or seed.
+                        <h4 className="text-2xl font-black mb-4 uppercase tracking-tighter italic text-white line-clamp-1">{t.organic_integrity}</h4>
+                        <p className="text-gray-500 text-sm leading-relaxed font-medium">
+                            {t.organic_desc}
                         </p>
                     </div>
-                    <div className="glass-card p-8 rounded-[2rem] border-none">
-                        <div className="w-12 h-12 bg-primary/20 rounded-xl flex items-center justify-center mb-6">
-                            <Weight className="h-6 w-6 text-primary" />
+                    <div className="glass-card p-10 rounded-[2.5rem] border-white/5 group hover:border-emerald-500/50 transition-all">
+                        <div className="w-14 h-14 bg-emerald-500/10 rounded-2xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform">
+                            <Weight className="h-6 w-6 text-emerald-400" />
                         </div>
-                        <h4 className="text-xl font-black mb-4 uppercase tracking-tighter italic">Nutritional Index</h4>
-                        <p className="text-muted-foreground text-sm leading-relaxed">
-                            Rich in antioxidants and trace minerals often missing in hybrid commercial varieties.
+                        <h4 className="text-2xl font-black mb-4 uppercase tracking-tighter italic text-white line-clamp-1">{t.nutritional_index}</h4>
+                        <p className="text-gray-500 text-sm leading-relaxed font-medium">
+                            {t.nutritional_desc}
                         </p>
                     </div>
                 </div>
-            </main>
-        </div>
+            </main >
+        </div >
     )
 }

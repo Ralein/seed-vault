@@ -12,9 +12,10 @@ interface TreatmentPanelProps {
     dosage: string
     interval: string
     safety: string
+    harvestReadyAt?: string
 }
 
-export function TreatmentPanel({ organic, chemical, dosage, interval, safety }: TreatmentPanelProps) {
+export function TreatmentPanel({ organic, chemical, dosage, interval, safety, harvestReadyAt }: TreatmentPanelProps) {
     const [activeTab, setActiveTab] = useState("organic")
 
     return (
@@ -22,7 +23,7 @@ export function TreatmentPanel({ organic, chemical, dosage, interval, safety }: 
             <CardHeader className="pb-4">
                 <CardTitle className="text-lg font-bold text-white uppercase tracking-tight flex items-center gap-2">
                     <Sprout className="h-5 w-5 text-primary" />
-                    Recovery Protocol
+                    Recovery Protocol & Safety
                 </CardTitle>
             </CardHeader>
             <CardContent>
@@ -65,9 +66,6 @@ export function TreatmentPanel({ organic, chemical, dosage, interval, safety }: 
                                     <p className="text-sm text-white/80 font-medium">{step}</p>
                                 </div>
                             ))}
-                            {chemical.length === 1 && chemical[0] === "Not required" && (
-                                <p className="text-xs text-white/40 italic">No chemical treatments recommended for this condition.</p>
-                            )}
                         </div>
                     </TabsContent>
                 </Tabs>
@@ -90,6 +88,19 @@ export function TreatmentPanel({ organic, chemical, dosage, interval, safety }: 
                     </div>
                 </div>
 
+                {harvestReadyAt && (
+                    <div className="mt-4 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                            <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+                            <div>
+                                <p className="text-[10px] font-bold text-emerald-500 uppercase tracking-widest">Verified Safe Harvest</p>
+                                <p className="text-xs text-white/80 font-medium">Safe to sell after: {new Date(harvestReadyAt).toLocaleDateString()}</p>
+                            </div>
+                        </div>
+                        <Badge className="bg-emerald-500 text-white border-none text-[8px] uppercase tracking-widest">Industrial Verified</Badge>
+                    </div>
+                )}
+
                 <div className="mt-4 p-4 bg-red-500/5 border border-red-500/10 rounded-xl flex gap-3">
                     <ShieldAlert className="h-5 w-5 text-red-400 shrink-0" />
                     <div className="space-y-1">
@@ -101,3 +112,4 @@ export function TreatmentPanel({ organic, chemical, dosage, interval, safety }: 
         </Card>
     )
 }
+import { CheckCircle2 } from "lucide-react"

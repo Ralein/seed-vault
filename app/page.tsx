@@ -14,19 +14,19 @@ import { motion, AnimatePresence } from "framer-motion"
 
 const translations = {
   en: {
-    title: "Uzhavan",
-    fullTitle: "Uzhavan Organic Seed Vault",
-    subtitle: "Connecting Traditional Farmers with Seed Buyers",
+    title: "SEEDVAULT",
+    fullTitle: "Genetic Heritage Seed Vault",
+    subtitle: "THE GENETIC ARCHIVE OF TRADITIONAL AGRICULTURE",
     description: "Your direct bridge to authentic organic seeds from traditional farmers. Preserving heritage, one seed at a time.",
     farmerPortal: "Farmer Portal",
     buyerPortal: "Buyer Portal",
     farmerDesc: "Monetize your traditional seeds and reach a wider audience of organic enthusiasts.",
     buyerDesc: "Explore a curated collection of authentic organic seeds from trusted local farmers.",
     featuredSeeds: "Heritage Genetic Bank",
-    searchPlaceholder: "Search for paddy, millets, pulses...",
+    searchPlaceholder: "SEARCH VAULT: Paddy, Millets, Pulses...",
     filterBy: "Filter by category",
     allCategories: "All Categories",
-    viewDetails: "View Details",
+    viewDetails: "ACCESS VAULT",
     contactFarmer: "Connect",
     organic: "Organic",
     traditional: "Heritage",
@@ -37,16 +37,16 @@ const translations = {
     removeFromWishlist: "Saved",
   },
   ta: {
-    title: "உழவன்",
-    fullTitle: "உழவன் இயற்கை விதை வங்கி",
-    subtitle: "பாரம்பரிய விவசாயிகளை விதை வாங்குபவர்களுடன் இணைக்கிறது",
+    title: "விதை பெட்டகம்",
+    fullTitle: "மரபணு பாரம்பரிய விதை பெட்டகம்",
+    subtitle: "பாரம்பரிய விவசாயத்தின் மரபணு காப்பகம்",
     description: "தமிழ்நாடு முழுவதும் உள்ள பாரம்பரிய விவசாயிகளிடமிருந்து உண்மையான இயற்கை விதைகளுக்கு நேரடி அணுகல்.",
     farmerPortal: "விவசாயி போர்ட்டல்",
     buyerPortal: "வாங்குபவர் போர்ட்டல்",
     farmerDesc: "உங்கள் பாரம்பரிய விதைகளை விற்பனை செய்து இயற்கை ஆர்வலர்களை சென்றடையுங்கள்.",
     buyerDesc: "நம்பகமான உள்ளூர் விவசாயிகளிடமிருந்து உண்மையான இயற்கை விதைகளைத் தேடுங்கள்.",
     featuredSeeds: "உண்மையான விதை வங்கி",
-    searchPlaceholder: "நெல், சிறுதானியம், பருப்பு வகைகளைத் தேடுங்கள்...",
+    searchPlaceholder: "பெட்டகத்தைத் தேடுங்கள்: நெல், சிறுதானியம்...",
     filterBy: "வகையின் அடிப்படையில் வடிகட்டவும்",
     allCategories: "அனைத்து வகைகளும்",
     viewDetails: "விவரங்களைப் பார்க்க",
@@ -159,14 +159,14 @@ export default function HomePage() {
               animate={{ x: 0, opacity: 1 }}
               className="flex items-center space-x-3 group cursor-pointer"
             >
-              <div className="bg-primary p-2 rounded-lg shadow-xl shadow-primary/20 group-hover:rotate-6 transition-transform duration-300">
-                <Leaf className="h-5 w-5 text-primary-foreground" />
+              <div className="bg-emerald-500/20 p-2 rounded-xl group-hover:scale-110 transition-transform border border-emerald-500/20">
+                <Leaf className="h-5 w-5 text-emerald-400" />
               </div>
               <div className="flex flex-col">
-                <h1 className="text-xl font-bold tracking-tight text-white uppercase leading-none">
+                <h1 className="text-xl font-black tracking-tighter text-white uppercase leading-none italic underline decoration-emerald-500/50 decoration-2 underline-offset-4">
                   {t.title}
                 </h1>
-                <span className="text-[10px] text-primary/60 font-bold tracking-widest uppercase mt-0.5">Seed Vault</span>
+                <span className="text-[8px] text-emerald-500/50 font-black tracking-[0.4em] uppercase mt-1.5 ml-0.5 whitespace-nowrap">Genetic Heritage Vault</span>
               </div>
             </motion.div>
 
@@ -176,7 +176,7 @@ export default function HomePage() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="rounded-full font-bold text-[10px] tracking-widest h-9 px-6 bg-white text-black hover:bg-primary hover:text-white transition-all"
+                className="rounded-xl font-black text-[10px] tracking-widest h-10 px-6 bg-white/5 text-gray-400 hover:text-white transition-all border border-white/5"
                 onClick={() => setLanguage(language === "en" ? "ta" : "en")}
               >
                 {language === "en" ? "தமிழ்" : "English"}
@@ -185,24 +185,24 @@ export default function HomePage() {
               {currentUser ? (
                 <div className="flex items-center space-x-4">
                   <Link href="/scan">
-                    <Button variant="ghost" className="text-white/60 hover:text-white font-bold text-[10px] tracking-widest uppercase">
-                      AI Scan
+                    <Button variant="ghost" className="text-gray-500 hover:text-emerald-400 font-black text-[10px] tracking-widest uppercase italic">
+                      AI SCAN
                     </Button>
                   </Link>
                   <Link href="/tools/dosage">
-                    <Button variant="ghost" className="text-white/60 hover:text-white font-bold text-[10px] tracking-widest uppercase">
-                      Dosage
+                    <Button variant="ghost" className="text-gray-500 hover:text-emerald-400 font-black text-[10px] tracking-widest uppercase italic">
+                      DOSAGE
                     </Button>
                   </Link>
                   <Link href={currentUser.userType === "farmer" ? "/farmer/dashboard" : "/buyer/dashboard"}>
-                    <Button className="rounded-full font-bold text-[10px] tracking-widest h-9 px-6 bg-primary/90 text-primary-foreground hover:bg-primary transition-all shadow-lg shadow-primary/10">
+                    <Button className="rounded-xl font-black text-[10px] tracking-[0.2em] h-10 px-6 bg-emerald-600 text-black hover:bg-emerald-500 transition-all shadow-lg shadow-emerald-500/10 italic">
                       DASHBOARD
                     </Button>
                   </Link>
                 </div>
               ) : (
                 <Link href="/auth/login">
-                  <Button className="rounded-full font-bold text-[10px] tracking-widest h-9 px-6 bg-white text-black hover:bg-primary hover:text-white transition-all">
+                  <Button className="rounded-xl font-black text-[10px] tracking-[0.2em] h-10 px-8 bg-white text-black hover:bg-emerald-500 transition-all uppercase italic">
                     SIGN IN
                   </Button>
                 </Link>
@@ -220,14 +220,14 @@ export default function HomePage() {
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 0.8 }}
           >
-            <Badge variant="outline" className="mb-8 px-4 py-1 rounded-full border-primary/20 bg-primary/5 text-primary text-[10px] font-bold uppercase tracking-widest inline-flex items-center gap-2 backdrop-blur-sm">
-              <Star className="h-3 w-3 fill-primary" />
-              Heritage Preservation
+            <Badge variant="outline" className="mb-8 px-6 py-2 rounded-xl border-emerald-500/20 bg-emerald-500/5 text-emerald-400 text-[10px] font-black uppercase tracking-[0.4em] inline-flex items-center gap-3 backdrop-blur-sm">
+              <Star className="h-4 w-4 fill-emerald-400" />
+              Genetic Archive Access
             </Badge>
-            <h2 className="text-4xl md:text-6xl lg:text-7xl font-bold text-white mb-6 leading-[1.1] tracking-tight max-w-4xl mx-auto drop-shadow-lg">
+            <h2 className="text-7xl md:text-8xl lg:text-9xl font-black text-white mb-8 leading-[0.9] tracking-tighter max-w-5xl mx-auto drop-shadow-2xl uppercase italic underline decoration-emerald-500/20 decoration-8 underline-offset-[-8px]">
               {t.subtitle}
             </h2>
-            <p className="text-base md:text-lg text-white mb-10 max-w-2xl mx-auto leading-relaxed font-medium">
+            <p className="text-lg md:text-xl text-gray-400 mb-12 max-w-3xl mx-auto leading-relaxed font-black uppercase tracking-[0.1em]">
               {t.description}
             </p>
           </motion.div>
@@ -236,21 +236,21 @@ export default function HomePage() {
             initial={{ y: 15, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.3, duration: 0.8 }}
-            className="flex flex-col sm:flex-row items-center justify-center gap-4"
+            className="flex flex-col sm:flex-row items-center justify-center gap-6"
           >
             <Link href="/scan" className="w-full sm:w-auto">
-              <Button size="lg" className="w-full sm:w-auto rounded-full px-10 h-14 text-xs font-bold uppercase tracking-widest shadow-xl shadow-primary/20 bg-primary hover:scale-[1.02] active:scale-[0.98] transition-all">
+              <Button size="lg" className="w-full sm:w-auto rounded-[2rem] px-12 h-16 text-xs font-black uppercase tracking-[0.3em] shadow-2xl shadow-emerald-500/30 bg-emerald-600 text-black hover:bg-emerald-500 hover:scale-[1.05] active:scale-[0.95] transition-all italic">
                 Plant Scan AI
               </Button>
             </Link>
             <Link href="/tools/dosage" className="w-full sm:w-auto">
-              <Button size="lg" variant="outline" className="w-full sm:w-auto rounded-full px-10 h-14 text-xs font-bold uppercase tracking-widest bg-white/5 text-white border-white/10 hover:bg-white/10 backdrop-blur-sm">
+              <Button size="lg" variant="outline" className="w-full sm:w-auto rounded-[2rem] px-12 h-16 text-xs font-black uppercase tracking-[0.3em] bg-white/5 text-white border-white/10 hover:bg-white/10 backdrop-blur-sm italic">
                 Dosage Tools
               </Button>
             </Link>
             <Link href="/buyer/dashboard" className="w-full sm:w-auto">
-              <Button size="lg" variant="ghost" className="w-full sm:w-auto rounded-full px-10 h-14 text-xs font-bold uppercase tracking-widest text-white/60 hover:text-white hover:bg-white/5">
-                Marketplace
+              <Button size="lg" variant="ghost" className="w-full sm:w-auto rounded-full px-12 h-16 text-xs font-black uppercase tracking-[0.3em] text-gray-500 hover:text-white hover:bg-white/5 italic">
+                MARKETPLACE
               </Button>
             </Link>
           </motion.div>
@@ -260,10 +260,10 @@ export default function HomePage() {
       {/* Featured Grid */}
       <section className="py-24 px-6 bg-black relative">
         <div className="container mx-auto">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
             <div>
-              <Badge className="bg-primary/10 text-primary border-none mb-3 text-[9px] font-bold uppercase tracking-widest rounded-full px-3">Heritage Genetics</Badge>
-              <h3 className="text-3xl md:text-4xl font-bold text-white tracking-tight uppercase">
+              <Badge className="bg-emerald-500/10 text-emerald-400 border-none mb-4 text-[10px] font-black uppercase tracking-[0.3em] rounded-xl px-4 py-1.5 italic">Heritage Genetics</Badge>
+              <h3 className="text-4xl md:text-5xl font-black text-white tracking-tighter uppercase italic underline decoration-emerald-500/20 decoration-8 underline-offset-[-4px]">
                 {t.featuredSeeds}
               </h3>
             </div>
@@ -274,27 +274,27 @@ export default function HomePage() {
             initial={{ y: 20, opacity: 0 }}
             whileInView={{ y: 0, opacity: 1 }}
             viewport={{ once: true }}
-            className="glass-card p-3 rounded-2xl flex flex-col md:flex-row gap-3 items-center mb-12"
+            className="glass-card p-4 rounded-[2rem] flex flex-col md:flex-row gap-4 items-center mb-16 border-white/5 shadow-2xl"
           >
             <div className="relative flex-1 w-full group">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-white/20 group-focus-within:text-primary transition-colors" />
+              <Search className="absolute left-6 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-600 group-focus-within:text-emerald-400 transition-colors" />
               <Input
                 placeholder={t.searchPlaceholder}
-                className="w-full pl-10 h-12 bg-white/5 border-white/5 focus:border-primary/30 focus:ring-primary/10 rounded-xl text-sm text-white placeholder:text-white/20"
+                className="w-full pl-14 h-16 bg-white/5 border-white/5 focus:border-emerald-500/30 focus:ring-emerald-500/10 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] text-white placeholder:text-gray-600 transition-all italic"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
-            <div className="flex gap-2 w-full md:w-auto">
+            <div className="flex gap-4 w-full md:w-auto">
               <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                <SelectTrigger className="w-full md:w-48 h-12 bg-white/5 border-white/5 rounded-xl text-white font-bold text-[10px] uppercase tracking-widest">
+                <SelectTrigger className="w-full md:w-56 h-16 bg-white/5 border-white/5 rounded-2xl text-white font-black text-[10px] uppercase tracking-[0.2em] italic px-8">
                   <SelectValue placeholder={t.filterBy} />
                 </SelectTrigger>
-                <SelectContent className="bg-background border-white/10 rounded-xl">
-                  <SelectItem value="all" className="font-bold text-[10px] uppercase tracking-widest">{t.allCategories}</SelectItem>
+                <SelectContent className="glass-card border-white/10 rounded-2xl text-white">
+                  <SelectItem value="all" className="font-black text-[10px] uppercase tracking-[0.2em] h-10 italic">{t.allCategories}</SelectItem>
                   {seedCategories.map((cat) => (
-                    <SelectItem key={cat.en} value={cat.en} className="font-bold text-[10px] uppercase tracking-widest">
-                      {cat[language]}
+                    <SelectItem key={cat.en} value={cat.en} className="font-black text-[10px] uppercase tracking-[0.2em] h-10 italic">
+                      {cat[language].toUpperCase()}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -314,39 +314,39 @@ export default function HomePage() {
                     transition={{ delay: index * 0.05 }}
                     viewport={{ once: true }}
                   >
-                    <Card className="glass-card overflow-hidden group border-white/5 hover:border-primary/20 rounded-2xl">
+                    <Card className="glass-card overflow-hidden group border-white/5 hover:border-emerald-500/30 rounded-[2rem] transition-all duration-500">
                       <div className="aspect-[16/10] relative overflow-hidden bg-white/5">
                         <img
                           src={seed.image || "https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?auto=format&fit=crop&q=80&w=800"}
                           alt={seed.name[language]}
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                         />
-                        <div className="absolute top-4 left-4 flex flex-col gap-2">
-                          <Badge className="bg-black/40 backdrop-blur-md text-white border-none py-1 px-2 rounded-lg text-[9px] font-bold uppercase tracking-widest">{seed.category[language]}</Badge>
+                        <div className="absolute top-6 left-6 flex flex-col gap-2">
+                          <Badge className="bg-emerald-600 text-black border-none py-1.5 px-4 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] italic skew-x-[-12deg] shadow-2xl">{seed.category[language].toUpperCase()}</Badge>
                         </div>
                         <Button
                           variant="ghost"
                           size="icon"
-                          className={`absolute top-4 right-4 rounded-full w-9 h-9 glass ${wishlist.includes(seed.id) ? "text-primary" : "text-white/40"}`}
+                          className={`absolute top-6 right-6 rounded-2xl w-10 h-10 glass border border-white/10 ${wishlist.includes(seed.id) ? "text-emerald-400" : "text-gray-500 hover:text-white"}`}
                           onClick={() => handleWishlistToggle(seed.id)}
                         >
                           <Heart className={`h-4 w-4 ${wishlist.includes(seed.id) ? "fill-current" : ""}`} />
                         </Button>
                       </div>
-                      <CardHeader className="p-6">
-                        <div className="flex justify-between items-start mb-1">
-                          <CardTitle className="text-xl font-bold text-white group-hover:text-primary transition-colors uppercase tracking-tight">
+                      <CardHeader className="p-8">
+                        <div className="flex justify-between items-start mb-2">
+                          <CardTitle className="text-2xl font-black text-white group-hover:text-emerald-400 transition-colors uppercase tracking-tight italic">
                             {seed.name[language]}
                           </CardTitle>
-                          <span className="text-primary font-bold text-sm">₹{seed.price}</span>
+                          <span className="text-emerald-400 font-black text-lg italic tracking-tighter">₹{seed.price}</span>
                         </div>
-                        <CardDescription className="text-white/30 font-medium text-[10px] uppercase tracking-wider flex items-center gap-2">
-                          {seed.farmer[language]} • {seed.location[language]}
+                        <CardDescription className="text-gray-600 font-black text-[10px] uppercase tracking-[0.2em] flex items-center gap-2">
+                          {seed.farmer[language].toUpperCase()} • {seed.location[language].toUpperCase()}
                         </CardDescription>
                       </CardHeader>
-                      <CardContent className="px-6 pb-6">
-                        <Link href={`/seeds/${seed.id}`}>
-                          <Button className="w-full rounded-xl h-10 bg-white/5 border border-white/5 text-white hover:bg-white/10 font-bold text-[10px] uppercase tracking-widest">
+                      <CardContent className="px-8 pb-8">
+                        <Link href={`/seed/${seed.id}`}>
+                          <Button className="w-full rounded-2xl h-12 bg-white/5 border border-white/5 text-white hover:bg-emerald-500 hover:text-black font-black text-[10px] uppercase tracking-[0.2em] transition-all italic">
                             {t.viewDetails}
                           </Button>
                         </Link>
@@ -369,12 +369,14 @@ export default function HomePage() {
         <div className="container mx-auto">
           <div className="flex flex-col md:flex-row justify-between items-start gap-12">
             <div className="max-w-xs">
-              <div className="flex items-center space-x-2 mb-6">
-                <Leaf className="h-5 w-5 text-primary" />
-                <h1 className="text-lg font-bold tracking-tight text-white uppercase">{t.title}</h1>
+              <div className="flex items-center space-x-3 mb-8 group">
+                <div className="bg-emerald-500/20 p-2 rounded-xl border border-white/10">
+                  <Leaf className="h-5 w-5 text-emerald-400" />
+                </div>
+                <h1 className="text-2xl font-black tracking-tighter text-white uppercase italic underline decoration-emerald-500/50 decoration-2 underline-offset-4">{t.title}</h1>
               </div>
-              <p className="text-white/30 text-xs font-medium leading-relaxed">
-                Empowering traditional farmers and preserving organic heritage through a decentralized marketplace.
+              <p className="text-gray-600 text-[10px] font-black uppercase leading-relaxed tracking-[0.2em]">
+                Empowering traditional farmers and preserving genetic heritage through a decentralized vault.
               </p>
             </div>
 

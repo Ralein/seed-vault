@@ -1,9 +1,9 @@
 "use server"
 
 import { db } from "./db"
-import { users, seeds, inquiries, wishlist, cartItems, orders, plantScans } from "./db/schema"
+import { users, seeds, inquiries, wishlist, cartItems, orders, plantScans, cropLogs } from "./db/schema"
 import { eq, and, sql, desc } from "drizzle-orm"
-import type { Seed, User, Inquiry, Wishlist, CartItem, Order, PlantScan } from "./types"
+import { type Seed, type User, type Inquiry, type Wishlist, type CartItem, type Order, type PlantScan, type CropLog } from "./types"
 
 // Helper to map DB user to App user
 const mapUser = (u: any): User => ({
@@ -205,10 +205,34 @@ export async function clearCart(buyerId: string) {
 }
 
 export async function getOrders(): Promise<Order[]> {
-    const allOrders = await db.select().from(orders)
+    const allOrders = await db.select().from(orders).orderBy(desc(orders.date))
     return allOrders.map((o: any) => ({
         ...o,
         items: o.items as any,
+        date: o.date.toISOString(),
+    })) as Order[]
+}
+
+export async function getOrdersByBuyerId(buyerId: string): Promise<Order[]> {
+    const allOrders = await db.select().from(orders).where(eq(orders.buyerId, buyerId)).orderBy(desc(orders.date))
+    return allOrders.map((o: any) => ({
+        ...o,
+        items: o.items as any,
+        date: o.date.toISOString(),
+    })) as Order[]
+}
+
+export async function getOrdersByFarmerId(farmerId: string): Promise<Order[]> {
+    const allOrders = await db.select().from(orders).orderBy(desc(orders.date))
+    // Filter orders that contain items from this farmer
+    const farmerOrders = allOrders.filter((o: any) => {
+        const items = o.items as any[]
+        return items.some(item => item.farmerId === farmerId)
+    })
+
+    return farmerOrders.map((o: any) => ({
+        ...o,
+        items: (o.items as any[]).filter(item => item.farmerId === farmerId),
         date: o.date.toISOString(),
     })) as Order[]
 }
@@ -244,24 +268,63 @@ export async function getPlantScans(userId: string): Promise<PlantScan[]> {
 }
 
 export async function addPlantScan(scan: Omit<PlantScan, "id" | "createdAt">) {
-    const [newScan] = await db.insert(plantScans).values({
-        userId: scan.userId,
-        imageUrl: scan.imageUrl,
-        diseaseName: scan.diseaseName,
-        confidence: scan.confidence,
-        severity: scan.severity,
-        description: scan.description,
-        organicTreatment: scan.organicTreatment,
-        chemicalTreatment: scan.chemicalTreatment,
-        dosageGuide: scan.dosageGuide,
-        sprayInterval: scan.sprayInterval,
-        safetyNotes: scan.safetyNotes,
+    try {
+        const [newScan] = await db.insert(plantScans).values({
+            userId: scan.userId,
+            imageUrl: scan.imageUrl,
+            diseaseName: scan.diseaseName,
+            confidence: scan.confidence,
+            severity: scan.severity,
+            description: scan.description,
+            organicTreatment: scan.organicTreatment,
+            chemicalTreatment: scan.chemicalTreatment,
+            dosageGuide: scan.dosageGuide,
+            sprayInterval: scan.sprayInterval,
+            safetyNotes: scan.safetyNotes,
+            scanType: scan.scanType,
+            lotScore: scan.lotScore,
+            harvestReadyAt: scan.harvestReadyAt ? new Date(scan.harvestReadyAt) : null,
+        }).returning()
+
+        return {
+            ...newScan,
+            createdAt: newScan.createdAt.toISOString(),
+            harvestReadyAt: newScan.harvestReadyAt?.toISOString(),
+        } as PlantScan
+    } catch (error) {
+        console.error("Database error in addPlantScan:", error)
+        throw error
+    }
+}
+
+export async function getCropLogs(userId: string): Promise<CropLog[]> {
+    const logs = await db.select().from(cropLogs).where(eq(cropLogs.userId, userId)).orderBy(desc(cropLogs.createdAt))
+    return logs.map((l: any) => ({
+        ...l,
+        plantingDate: l.plantingDate.toISOString(),
+        createdAt: l.createdAt.toISOString()
+    })) as CropLog[]
+}
+
+export async function addCropLog(log: Omit<CropLog, "id" | "createdAt">) {
+    const [newLog] = await db.insert(cropLogs).values({
+        userId: log.userId,
+        variety: log.variety,
+        plantingDate: new Date(log.plantingDate),
+        fertilizerLog: log.fertilizerLog,
+        sprayLog: log.sprayLog,
+        yieldNotes: log.yieldNotes,
     }).returning()
 
     return {
-        ...newScan,
-        createdAt: newScan.createdAt.toISOString()
-    } as PlantScan
+        ...newLog,
+        plantingDate: newLog.plantingDate.toISOString(),
+        createdAt: newLog.createdAt.toISOString()
+    } as CropLog
+}
+
+export async function clearPlantScans(userId: string) {
+    await db.delete(plantScans).where(eq(plantScans.userId, userId))
 }
 
 export async function logout() {

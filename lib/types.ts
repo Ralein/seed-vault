@@ -5,8 +5,8 @@ export interface Seed {
     location: { en: string; ta: string }
     price: number
     category: { en: string; ta: string }
-    variety: string
-    description: string
+    variety: { en: string; ta: string }
+    description: { en: string; ta: string }
     quantity: string
     minimumOrder: string
     district: string
@@ -80,6 +80,7 @@ export interface Order {
         quantity: number
         price: number
         farmerId: string
+        image?: string
     }[]
     totalAmount: number
     status: "pending" | "confirmed" | "shipped" | "delivered" | "cancelled"
@@ -101,5 +102,19 @@ export interface PlantScan {
     dosageGuide: string
     sprayInterval: string
     safetyNotes: string
+    scanType: "health" | "quality"
+    lotScore?: number
+    harvestReadyAt?: string
+    createdAt: string
+}
+
+export interface CropLog {
+    id: string
+    userId: string
+    variety: string
+    plantingDate: string
+    fertilizerLog?: string
+    sprayLog?: string
+    yieldNotes?: string
     createdAt: string
 }

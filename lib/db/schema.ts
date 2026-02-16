@@ -31,8 +31,8 @@ export const seeds = pgTable("seeds", {
     location: jsonb("location").$type<{ en: string; ta: string }>().notNull(),
     price: doublePrecision("price").notNull(),
     category: jsonb("category").$type<{ en: string; ta: string }>().notNull(),
-    variety: text("variety").notNull(),
-    description: text("description").notNull(),
+    variety: jsonb("variety").$type<{ en: string; ta: string }>().notNull(),
+    description: jsonb("description").$type<{ en: string; ta: string }>().notNull(),
     quantity: text("quantity").notNull(),
     minimumOrder: text("minimum_order").notNull(),
     district: text("district").notNull(),
@@ -133,12 +133,33 @@ export const plantScans = pgTable("plant_scans", {
     dosageGuide: text("dosage_guide").notNull(),
     sprayInterval: text("spray_interval").notNull(),
     safetyNotes: text("safety_notes").notNull(),
+    scanType: text("scan_type").default("health").notNull(), // "health" | "quality"
+    lotScore: integer("lot_score"), // 0-100 for buyers
+    harvestReadyAt: timestamp("harvest_ready_at"), // Calculated from spray date
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const cropLogs = pgTable("crop_logs", {
+    id: text("id").primaryKey().$defaultFn(() => randomUUID()),
+    userId: text("user_id").references(() => users.id).notNull(),
+    variety: text("variety").notNull(),
+    plantingDate: timestamp("planting_date").notNull(),
+    fertilizerLog: text("fertilizer_log"),
+    sprayLog: text("spray_log"),
+    yieldNotes: text("yield_notes"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 export const plantScansRelations = relations(plantScans, ({ one }) => ({
     user: one(users, {
         fields: [plantScans.userId],
+        references: [users.id],
+    }),
+}));
+
+export const cropLogsRelations = relations(cropLogs, ({ one }) => ({
+    user: one(users, {
+        fields: [cropLogs.userId],
         references: [users.id],
     }),
 }));

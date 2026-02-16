@@ -1,15 +1,45 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { HistoryTimeline, HistoryItem } from "@/components/ai/HistoryTimeline"
-import { ScanResultCard } from "@/components/ai/ScanResultCard"
-import { TreatmentPanel } from "@/components/ai/TreatmentPanel"
-import { getPlantScans } from "@/lib/storage"
-import { ShieldCheck, ArrowLeft, Loader2, Search } from "lucide-react"
+import dynamic from "next/dynamic"
+import { getPlantScans, clearPlantScans } from "@/lib/storage"
+import { type HistoryItem } from "@/components/ai/HistoryTimeline"
+import { ShieldCheck, ArrowLeft, Loader2, Search, Trash2 } from "lucide-react"
+import { toast } from "sonner"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog"
+import { Skeleton } from "@/components/ui/skeleton"
+
+const HistoryTimeline = dynamic(() => import("@/components/ai/HistoryTimeline").then(mod => mod.HistoryTimeline), {
+    loading: () => <TimelineSkeleton />,
+    ssr: false
+})
+
+const ScanResultCard = dynamic(() => import("@/components/ai/ScanResultCard").then(mod => mod.ScanResultCard), {
+    ssr: false
+})
+
+const TreatmentPanel = dynamic(() => import("@/components/ai/TreatmentPanel").then(mod => mod.TreatmentPanel), {
+    ssr: false
+})
+
+function TimelineSkeleton() {
+    return (
+        <div className="space-y-6">
+            {[1, 2, 3].map(i => (
+                <div key={i} className="flex gap-4 p-4 bg-white/5 rounded-2xl border border-white/5">
+                    <Skeleton className="h-16 w-16 rounded-xl bg-white/10 shrink-0" />
+                    <div className="space-y-2 flex-1">
+                        <Skeleton className="h-4 w-1/3 bg-white/10" />
+                        <Skeleton className="h-3 w-1/4 bg-white/10" />
+                    </div>
+                </div>
+            ))}
+        </div>
+    )
+}
 
 export default function HistoryPage() {
     const [scans, setScans] = useState<HistoryItem[]>([])
@@ -51,6 +81,22 @@ export default function HistoryPage() {
         }
     }
 
+    const handleClearHistory = async () => {
+        const userId = localStorage.getItem("uzhavan_current_user")
+        if (!userId) return
+
+        if (confirm("Are you sure you want to clear all scan history? This action cannot be undone.")) {
+            try {
+                await clearPlantScans(userId)
+                setScans([])
+                setFilteredScans([])
+                toast.success("Scan history cleared.")
+            } catch (error) {
+                toast.error("Failed to clear history.")
+            }
+        }
+    }
+
     return (
         <div className="min-h-screen bg-black text-white p-6 pb-24">
             <div className="container mx-auto max-w-4xl">
@@ -67,14 +113,27 @@ export default function HistoryPage() {
                         </div>
                     </div>
 
-                    <div className="relative group max-w-md">
-                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-white/20 group-focus-within:text-primary transition-colors" />
-                        <Input
-                            placeholder="Filter by disease name..."
-                            className="w-full pl-10 h-12 bg-white/5 border-white/5 focus:border-primary/30 focus:ring-primary/10 rounded-xl text-sm text-white placeholder:text-white/20"
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                        />
+                    <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
+                        <div className="relative group w-full max-w-md">
+                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-white/20 group-focus-within:text-primary transition-colors" />
+                            <Input
+                                placeholder="Filter by disease name..."
+                                className="w-full pl-10 h-12 bg-white/5 border-white/5 focus:border-primary/30 focus:ring-primary/10 rounded-xl text-sm text-white placeholder:text-white/20"
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                            />
+                        </div>
+
+                        {scans.length > 0 && (
+                            <Button
+                                variant="ghost"
+                                onClick={handleClearHistory}
+                                className="text-red-400 hover:text-red-500 hover:bg-red-500/10 font-bold text-[10px] uppercase tracking-widest gap-2"
+                            >
+                                <Trash2 className="h-4 w-4" />
+                                Clear All
+                            </Button>
+                        )}
                     </div>
                 </header>
 
