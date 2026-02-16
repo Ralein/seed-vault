@@ -87,3 +87,19 @@ export interface Order {
     shippingAddress: string
     paymentMethod: string
 }
+
+export interface PlantScan {
+    id: string
+    userId: string
+    imageUrl?: string
+    diseaseName: string
+    confidence: number
+    severity: string
+    description: string
+    organicTreatment: string[]
+    chemicalTreatment: string[]
+    dosageGuide: string
+    sprayInterval: string
+    safetyNotes: string
+    createdAt: string
+}

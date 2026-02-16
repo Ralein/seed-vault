@@ -21,6 +21,7 @@ export const usersRelations = relations(users, ({ many }) => ({
     seeds: many(seeds),
     buyerInquiries: many(inquiries, { relationName: "buyerInquiries" }),
     farmerInquiries: many(inquiries, { relationName: "farmerInquiries" }),
+    plantScans: many(plantScans),
 }));
 
 export const seeds = pgTable("seeds", {
@@ -118,3 +119,26 @@ export const orders = pgTable("orders", {
     shippingAddress: text("shipping_address").notNull(),
     paymentMethod: text("payment_method").notNull(),
 });
+
+export const plantScans = pgTable("plant_scans", {
+    id: text("id").primaryKey().$defaultFn(() => randomUUID()),
+    userId: text("user_id").references(() => users.id).notNull(),
+    imageUrl: text("image_url"),
+    diseaseName: text("disease_name").notNull(),
+    confidence: doublePrecision("confidence").notNull(),
+    severity: text("severity").notNull(),
+    description: text("description").notNull(),
+    organicTreatment: jsonb("organic_treatment").$type<string[]>().notNull(),
+    chemicalTreatment: jsonb("chemical_treatment").$type<string[]>().notNull(),
+    dosageGuide: text("dosage_guide").notNull(),
+    sprayInterval: text("spray_interval").notNull(),
+    safetyNotes: text("safety_notes").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const plantScansRelations = relations(plantScans, ({ one }) => ({
+    user: one(users, {
+        fields: [plantScans.userId],
+        references: [users.id],
+    }),
+}));

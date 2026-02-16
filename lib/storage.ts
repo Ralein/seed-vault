@@ -1,9 +1,9 @@
 "use server"
 
 import { db } from "./db"
-import { users, seeds, inquiries, wishlist, cartItems, orders } from "./db/schema"
-import { eq, and, sql } from "drizzle-orm"
-import type { Seed, User, Inquiry, Wishlist, CartItem, Order } from "./types"
+import { users, seeds, inquiries, wishlist, cartItems, orders, plantScans } from "./db/schema"
+import { eq, and, sql, desc } from "drizzle-orm"
+import type { Seed, User, Inquiry, Wishlist, CartItem, Order, PlantScan } from "./types"
 
 // Helper to map DB user to App user
 const mapUser = (u: any): User => ({
@@ -232,6 +232,36 @@ export async function createOrder(order: Omit<Order, "id" | "date" | "status">) 
 
 export async function getCurrentUser(): Promise<User | null> {
     return null
+}
+
+
+export async function getPlantScans(userId: string): Promise<PlantScan[]> {
+    const scans = await db.select().from(plantScans).where(eq(plantScans.userId, userId)).orderBy(desc(plantScans.createdAt))
+    return scans.map((s: any) => ({
+        ...s,
+        createdAt: s.createdAt.toISOString()
+    })) as PlantScan[]
+}
+
+export async function addPlantScan(scan: Omit<PlantScan, "id" | "createdAt">) {
+    const [newScan] = await db.insert(plantScans).values({
+        userId: scan.userId,
+        imageUrl: scan.imageUrl,
+        diseaseName: scan.diseaseName,
+        confidence: scan.confidence,
+        severity: scan.severity,
+        description: scan.description,
+        organicTreatment: scan.organicTreatment,
+        chemicalTreatment: scan.chemicalTreatment,
+        dosageGuide: scan.dosageGuide,
+        sprayInterval: scan.sprayInterval,
+        safetyNotes: scan.safetyNotes,
+    }).returning()
+
+    return {
+        ...newScan,
+        createdAt: newScan.createdAt.toISOString()
+    } as PlantScan
 }
 
 export async function logout() {

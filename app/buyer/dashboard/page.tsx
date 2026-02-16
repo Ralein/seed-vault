@@ -168,10 +168,10 @@ export default function BuyerDashboard() {
   if (!mounted || !currentUser) return null
 
   return (
-    <div className="min-h-screen bg-background relative overflow-hidden">
+    <div className="min-h-screen bg-black relative overflow-hidden">
       {/* Background Decor */}
-      <div className="absolute top-0 left-0 w-[600px] h-[600px] bg-primary/5 rounded-full blur-[120px] -z-10" />
-      <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-accent/5 rounded-full blur-[100px] -z-10" />
+      <div className="absolute top-0 left-0 w-[800px] h-[800px] bg-primary/10 rounded-full blur-[150px] -z-10 animate-pulse" />
+      <div className="absolute bottom-0 right-0 w-[600px] h-[600px] bg-accent/10 rounded-full blur-[120px] -z-10" />
 
       {/* Header */}
       <header className="sticky top-0 z-50 glass border-b border-primary/10">
@@ -199,59 +199,59 @@ export default function BuyerDashboard() {
 
       <main className="container mx-auto px-4 py-12">
         <div className="mb-12">
-          <Badge variant="outline" className="mb-4 rounded-full px-4 py-1 font-bold text-primary border-primary/20 bg-primary/5">
+          <Badge variant="outline" className="mb-4 rounded-full px-4 py-1 font-bold text-primary border-primary/20 bg-primary/10 backdrop-blur-md">
             {t.dashboard.toUpperCase()}
           </Badge>
-          <h2 className="text-5xl font-black text-foreground tracking-tighter mb-2">
-            {t.welcome}, <span className="text-primary italic">{currentUser.name.split(' ')[0]}!</span>
+          <h2 className="text-6xl font-black text-white tracking-tighter mb-4 italic uppercase">
+            {t.welcome}, <span className="text-primary">{currentUser.name.split(' ')[0]}!</span>
           </h2>
-          <p className="text-lg text-muted-foreground">
+          <p className="text-xl text-muted-foreground max-w-2xl">
             {language === "en"
-              ? "Access the world's most resilient heritage genetic bank."
-              : "உலகின் மிகவும் மீள்திறன் கொண்ட பாரம்பரிய மரபணு வங்கியை அணுகவும்."}
+              ? "Your gateway to the world's most resilient heritage genetic bank. Preserving history, one seed at a time."
+              : "உலகின் மிகவும் மீள்திறன் கொண்ட பாரம்பரிய மரபணு வங்கியின் உங்கள் நுழைவாயில்."}
           </p>
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-12">
-          <TabsList className="bg-muted/50 p-1.5 rounded-2xl w-full md:w-auto h-auto grid grid-cols-2 md:inline-flex border border-primary/5">
-            <TabsTrigger value="browse" className="rounded-xl px-8 py-3 font-bold data-[state=active]:bg-background data-[state=active]:shadow-lg tracking-tight uppercase text-xs">
+          <TabsList className="bg-white/5 p-1.5 rounded-2xl w-full md:w-auto h-auto grid grid-cols-2 md:inline-flex border border-white/10 backdrop-blur-xl">
+            <TabsTrigger value="browse" className="rounded-xl px-8 py-4 font-black data-[state=active]:bg-primary data-[state=active]:text-white tracking-widest uppercase text-[10px] transition-all">
               <Search className="h-4 w-4 mr-2" /> {t.browse}
             </TabsTrigger>
-            <TabsTrigger value="wishlist" className="rounded-xl px-8 py-3 font-bold data-[state=active]:bg-background data-[state=active]:shadow-lg tracking-tight uppercase text-xs">
+            <TabsTrigger value="wishlist" className="rounded-xl px-8 py-4 font-black data-[state=active]:bg-primary data-[state=active]:text-white tracking-widest uppercase text-[10px] transition-all">
               <Heart className="h-4 w-4 mr-2" /> {t.wishlist}
             </TabsTrigger>
-            <TabsTrigger value="orders" className="rounded-xl px-8 py-3 font-bold data-[state=active]:bg-background data-[state=active]:shadow-lg tracking-tight uppercase text-xs">
+            <TabsTrigger value="orders" className="rounded-xl px-8 py-4 font-black data-[state=active]:bg-primary data-[state=active]:text-white tracking-widest uppercase text-[10px] transition-all">
               <History className="h-4 w-4 mr-2" /> {t.orders}
             </TabsTrigger>
-            <TabsTrigger value="messages" className="rounded-xl px-8 py-3 font-bold data-[state=active]:bg-background data-[state=active]:shadow-lg tracking-tight uppercase text-xs">
+            <TabsTrigger value="messages" className="rounded-xl px-8 py-4 font-black data-[state=active]:bg-primary data-[state=active]:text-white tracking-widest uppercase text-[10px] transition-all">
               <MessageCircle className="h-4 w-4 mr-2" /> {t.messages}
             </TabsTrigger>
-            <TabsTrigger value="profile" className="rounded-xl px-8 py-3 font-bold data-[state=active]:bg-background data-[state=active]:shadow-lg tracking-tight uppercase text-xs">
+            <TabsTrigger value="profile" className="rounded-xl px-8 py-4 font-black data-[state=active]:bg-primary data-[state=active]:text-white tracking-widest uppercase text-[10px] transition-all">
               <UserIcon className="h-4 w-4 mr-2" /> {t.profile}
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="browse" className="space-y-12">
-            <Card className="glass-card border-none rounded-[2rem] p-6">
+            <Card className="glass-card border-none rounded-[2rem] p-6 shadow-2xl">
               <div className="flex flex-col md:flex-row gap-6">
                 <div className="relative flex-1">
-                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                  <Search className="absolute left-6 top-1/2 -translate-y-1/2 h-5 w-5 text-primary" />
                   <Input
                     placeholder={t.searchSeeds}
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-12 h-14 bg-background/50 border-none rounded-2xl text-lg font-medium"
+                    className="pl-14 h-16 bg-white/5 border-white/10 rounded-2xl text-lg font-bold text-white placeholder:text-gray-600 focus:ring-primary/20"
                   />
                 </div>
                 <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                  <SelectTrigger className="w-full md:w-64 h-14 bg-background/50 border-none rounded-2xl font-bold tracking-tight">
+                  <SelectTrigger className="w-full md:w-72 h-16 bg-white/5 border-white/10 rounded-2xl font-black tracking-widest uppercase text-[10px] text-white">
                     <Filter className="h-5 w-5 mr-3 text-primary" />
                     <SelectValue placeholder={t.filterBy} />
                   </SelectTrigger>
-                  <SelectContent className="rounded-2xl border-primary/10">
-                    <SelectItem value="all">{t.allCategories}</SelectItem>
+                  <SelectContent className="rounded-2xl border-white/10 bg-black text-white">
+                    <SelectItem value="all" className="font-bold">{t.allCategories}</SelectItem>
                     {seedCategories.map((category, index) => (
-                      <SelectItem key={index} value={category[language]}>
+                      <SelectItem key={index} value={category[language]} className="font-bold">
                         {category[language]}
                       </SelectItem>
                     ))}

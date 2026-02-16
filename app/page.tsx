@@ -171,7 +171,7 @@ export default function HomePage() {
             </motion.div>
 
             <div className="flex items-center space-x-6">
-            
+
 
               <Button
                 variant="ghost"
@@ -183,11 +183,23 @@ export default function HomePage() {
               </Button>
 
               {currentUser ? (
-                <Link href={currentUser.userType === "farmer" ? "/farmer/dashboard" : "/buyer/dashboard"}>
-                  <Button className="rounded-full font-bold text-[10px] tracking-widest h-9 px-6 bg-primary/90 text-primary-foreground hover:bg-primary transition-all shadow-lg shadow-primary/10">
-                    DASHBOARD
-                  </Button>
-                </Link>
+                <div className="flex items-center space-x-4">
+                  <Link href="/scan">
+                    <Button variant="ghost" className="text-white/60 hover:text-white font-bold text-[10px] tracking-widest uppercase">
+                      AI Scan
+                    </Button>
+                  </Link>
+                  <Link href="/tools/dosage">
+                    <Button variant="ghost" className="text-white/60 hover:text-white font-bold text-[10px] tracking-widest uppercase">
+                      Dosage
+                    </Button>
+                  </Link>
+                  <Link href={currentUser.userType === "farmer" ? "/farmer/dashboard" : "/buyer/dashboard"}>
+                    <Button className="rounded-full font-bold text-[10px] tracking-widest h-9 px-6 bg-primary/90 text-primary-foreground hover:bg-primary transition-all shadow-lg shadow-primary/10">
+                      DASHBOARD
+                    </Button>
+                  </Link>
+                </div>
               ) : (
                 <Link href="/auth/login">
                   <Button className="rounded-full font-bold text-[10px] tracking-widest h-9 px-6 bg-white text-black hover:bg-primary hover:text-white transition-all">
@@ -226,14 +238,19 @@ export default function HomePage() {
             transition={{ delay: 0.3, duration: 0.8 }}
             className="flex flex-col sm:flex-row items-center justify-center gap-4"
           >
-            <Link href="/buyer/dashboard" className="w-full sm:w-auto">
+            <Link href="/scan" className="w-full sm:w-auto">
               <Button size="lg" className="w-full sm:w-auto rounded-full px-10 h-14 text-xs font-bold uppercase tracking-widest shadow-xl shadow-primary/20 bg-primary hover:scale-[1.02] active:scale-[0.98] transition-all">
-                Explore Library
+                Plant Scan AI
               </Button>
             </Link>
-            <Link href="/farmer/dashboard" className="w-full sm:w-auto">
+            <Link href="/tools/dosage" className="w-full sm:w-auto">
               <Button size="lg" variant="outline" className="w-full sm:w-auto rounded-full px-10 h-14 text-xs font-bold uppercase tracking-widest bg-white/5 text-white border-white/10 hover:bg-white/10 backdrop-blur-sm">
-                For Farmers
+                Dosage Tools
+              </Button>
+            </Link>
+            <Link href="/buyer/dashboard" className="w-full sm:w-auto">
+              <Button size="lg" variant="ghost" className="w-full sm:w-auto rounded-full px-10 h-14 text-xs font-bold uppercase tracking-widest text-white/60 hover:text-white hover:bg-white/5">
+                Marketplace
               </Button>
             </Link>
           </motion.div>
